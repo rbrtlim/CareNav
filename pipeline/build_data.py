@@ -4,7 +4,7 @@ Langkah (proposal 3.2 dan 3.3 a-b):
   1. Batas kota, kecamatan, dan kelurahan (OSM admin_level 5, 6, 7)
   2. Jaringan jalan kendaraan dalam radius penyangga 3 km di sekitar kota
   3. Lokasi puskesmas (fasilitas kesehatan OSM bernama "Puskesmas"), termasuk kota tetangga dekat batas
-  4. Jejak bangunan untuk pemetaan dasimetrik penduduk
+  4. Area permukiman (landuse=residential) untuk pemetaan dasimetrik penduduk
   5. Grid 500 m, estimasi penduduk per sel
   6. Matriks waktu tempuh sel -> puskesmas dan sel -> sel (Dijkstra)
 
@@ -254,6 +254,23 @@ def load_buildings(city_geom_utm: gpd.GeoSeries, tile_m: float = 3000) -> gpd.Ge
     return out
 
 
+def load_residential(city_geom_utm: gpd.GeoSeries) -> gpd.GeoDataFrame:
+    """Area permukiman OSM (landuse=residential) sebagai bobot sebaran penduduk.
+
+    Datanya jauh lebih kecil daripada jejak bangunan, sehingga unduhan tidak terhambat batas kecepatan server.
+    """
+    import osmnx as ox
+
+    area = city_geom_utm.to_crs("EPSG:4326").iloc[0]
+    f = ox.features.features_from_polygon(area, tags={"landuse": ["residential"]})
+    f = f[f.geometry.type.isin(["Polygon", "MultiPolygon"])].to_crs(UTM)
+    f = gpd.GeoDataFrame(geometry=[unary_union(f.geometry).intersection(city_geom_utm.iloc[0])], crs=UTM)
+    f = f.explode(index_parts=False).reset_index(drop=True)
+    cover = f.area.sum() / city_geom_utm.area.iloc[0] * 100
+    log(f"Area permukiman OSM: {f.area.sum() / 1e6:,.1f} km² ({cover:.0f}% luas kota)")
+    return f
+
+
 def make_grid(city_geom_utm: gpd.GeoSeries, size: float = config.CELL_SIZE_M) -> gpd.GeoDataFrame:
     """Grid persegi; sel dipertahankan bila titik pusatnya berada di dalam kota."""
     minx, miny, maxx, maxy = city_geom_utm.total_bounds
@@ -265,9 +282,13 @@ def make_grid(city_geom_utm: gpd.GeoSeries, size: float = config.CELL_SIZE_M) ->
     return grid
 
 
-def assign_population(grid: gpd.GeoDataFrame, kel: gpd.GeoDataFrame, buildings: gpd.GeoDataFrame,
-                      pop_table: pd.DataFrame | None, total_pop: float) -> gpd.GeoDataFrame:
-    """Pemetaan dasimetrik: penduduk dibagikan menurut luas bangunan di setiap sel."""
+def assign_population(grid: gpd.GeoDataFrame, kel: gpd.GeoDataFrame, buildings: gpd.GeoDataFrame | None,
+                      pop_table: pd.DataFrame | None, total_pop: float,
+                      residential: gpd.GeoDataFrame | None = None) -> gpd.GeoDataFrame:
+    """Pemetaan dasimetrik: penduduk dibagikan menurut luas area permukiman (atau bangunan) di setiap sel.
+
+    Kolom `building_m2` berisi luas bobot yang dipakai (area permukiman bila `residential` diberikan).
+    """
     g = grid.copy()
     cent = g.copy()
     cent["geometry"] = g.centroid
@@ -280,8 +301,13 @@ def assign_population(grid: gpd.GeoDataFrame, kel: gpd.GeoDataFrame, buildings: 
         j.loc[missing, ["name", "kecamatan"]] = near[["name", "kecamatan"]].values
     g["kelurahan"], g["kecamatan"] = j["name"].values, j["kecamatan"].values
 
-    bj = gpd.sjoin(buildings, g[["geometry"]], how="inner", predicate="within")
-    g["building_m2"] = bj.groupby("index_right")["area_m2"].sum().reindex(g.index).fillna(0).values
+    if residential is not None:
+        inter = gpd.overlay(g[["geometry"]].reset_index(names="cell"), residential, how="intersection",
+                            keep_geom_type=True)
+        g["building_m2"] = inter.assign(a=inter.area).groupby("cell")["a"].sum().reindex(g.index).fillna(0).values
+    else:
+        bj = gpd.sjoin(buildings, g[["geometry"]], how="inner", predicate="within")
+        g["building_m2"] = bj.groupby("index_right")["area_m2"].sum().reindex(g.index).fillna(0).values
 
     if pop_table is not None:
         pt = pop_table.copy()
@@ -372,14 +398,14 @@ def build(out_dir: Path = config.PROCESSED_DIR, total_pop: float = config.TOTAL_
     city, kel = load_boundaries()
     G = load_road_graph(city)
     pkm = load_puskesmas(city)
-    buildings = load_buildings(city)
+    residential = load_residential(city)
 
     pop_table = None
     if (RAW / "penduduk_kelurahan.csv").exists():
         pop_table = pd.read_csv(RAW / "penduduk_kelurahan.csv")
         total_pop = float(pop_table["penduduk"].sum())
         log(f"Memakai data/raw/penduduk_kelurahan.csv (total {total_pop:,.0f} jiwa)")
-    grid = assign_population(make_grid(city), kel, buildings, pop_table, total_pop)
+    grid = assign_population(make_grid(city), kel, None, pop_table, total_pop, residential=residential)
     log(f"Grid: {len(grid)} sel berpenduduk, total {grid['pop'].sum():,.0f} jiwa")
 
     cxy = np.column_stack([grid.centroid.x, grid.centroid.y])
@@ -413,8 +439,9 @@ def build(out_dir: Path = config.PROCESSED_DIR, total_pop: float = config.TOTAL_
         "description": "Data OpenStreetMap Kota Tangerang Selatan; penduduk hasil estimasi dasimetrik.",
         "created": time.strftime("%Y-%m-%d"),
         "cell_size_m": config.CELL_SIZE_M, "tt_cutoff_min": config.TT_CUTOFF_MIN,
-        "population_method": ("Data penduduk per kelurahan dibagi menurut luas bangunan" if pop_table is not None
-                              else f"Total {total_pop:,.0f} jiwa dibagi menurut luas bangunan OSM"),
+        "population_method": ("Data penduduk per kelurahan dibagi menurut luas area permukiman OSM" if pop_table is not None
+                              else f"Total {total_pop:,.0f} jiwa (Bappelitbangda, semester I 2025) dibagi menurut "
+                                   "luas area permukiman OpenStreetMap"),
         "speeds_kph": SPEEDS, "n_cells": int(len(cells)), "n_puskesmas": int(len(puskesmas)),
         "runtime_s": round(time.time() - t0, 1),
     }

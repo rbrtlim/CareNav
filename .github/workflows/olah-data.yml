@@ -39,8 +39,17 @@ jobs:
 
       - name: Unduh dan olah data OpenStreetMap
         run: |
-          set -o pipefail
-          python -u -m pipeline.build_data 2>&1 | tee -a pipeline_log.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python -u -m pipeline.build_data >> pipeline_log.txt 2>&1 &
+          PID=$!
+          # kirim catatan proses ke repositori setiap 3 menit agar kemajuan bisa dipantau
+          while kill -0 $PID 2>/dev/null; do
+            sleep 180
+            git add -f pipeline_log.txt && git commit -qm "Catatan proses pipeline [skip ci]" && \
+              git pull -q --rebase origin main && git push -q || true
+          done
+          wait $PID
 
       - name: Simpan hasil dan log ke repositori
         if: always()

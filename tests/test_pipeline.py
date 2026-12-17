@@ -44,3 +44,12 @@ def test_travel_time_matrices_on_toy_graph():
     assert tt_cell[0, 1] == pytest.approx(12.0)
     tt_pkm2, _ = _matrices_from_nodes(G, np.array([0]), np.zeros(1), np.array([3]), np.zeros(1), 10)
     assert np.isinf(tt_pkm2[0, 0])  # 12 menit > batas 10
+
+
+def test_assign_population_by_residential_area():
+    city = gpd.GeoSeries([box(0, 0, 1000, 500)], crs=CRS)
+    grid = make_grid(city, 500)
+    kel = gpd.GeoDataFrame({"name": ["A"], "kecamatan": ["K"]}, geometry=[box(0, 0, 1000, 500)], crs=CRS)
+    res = gpd.GeoDataFrame(geometry=[box(0, 0, 300, 500), box(500, 0, 600, 500)], crs=CRS)  # 3:1
+    out = assign_population(grid, kel, None, None, 1000, residential=res)
+    assert sorted(out["pop"]) == [250, 750]
