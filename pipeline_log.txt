@@ -1,60 +1,22 @@
 .........................                                                [100%]
-25 passed in 2.49s
-[10:03:28] Server https://overpass-api.de/api tidak dapat dihubungi (ConnectionError); coba server lain
-[10:03:28] Server https://overpass.private.coffee/api menjawab 200 tanpa data; coba server lain
-[10:03:29] Server https://overpass.kumi.systems/api menjawab 200 tanpa data; coba server lain
-[10:03:30] Server https://maps.mail.ru/osm/tools/overpass/api menjawab 504 tanpa data; coba server lain
-[10:04:30] Unduhan di https://overpass-api.de/api gagal (ConnectionError: HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by NewCon); coba server lain
-[10:04:41] Unduhan di https://overpass.private.coffee/api gagal (InsufficientResponseError: 'overpass.private.coffee' responded: 200 OK <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XH); coba server lain
-[10:04:52] Unduhan di https://overpass.kumi.systems/api gagal (InsufficientResponseError: 'overpass.kumi.systems' responded: 200 OK <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTM); coba server lain
-[10:06:20] Kecamatan: Ciputat, Ciputat Timur, Pamulang, Pondok Aren, Serpong, Serpong Utara, Setu
-[10:06:20]   luas kecamatan Ciputat: 21.1 km²
-[10:06:20]   luas kecamatan Ciputat Timur: 18.0 km²
-[10:06:20]   luas kecamatan Pamulang: 28.6 km²
-[10:06:20]   luas kecamatan Pondok Aren: 29.8 km²
-[10:06:20]   luas kecamatan Serpong: 28.4 km²
-[10:06:20]   luas kecamatan Serpong Utara: 22.6 km²
-[10:06:20]   luas kecamatan Setu: 16.7 km²
-[10:06:20] Batas: 1 kota, 7 kecamatan, 53 kelurahan
-[10:06:20]   Ciputat: 7 kelurahan (Cipayung, Ciputat, Jombang, Sawah Baru, Sawah Lama, Serua, Serua Indah)
-[10:06:20]   Ciputat Timur: 6 kelurahan (Cempaka Putih, Cireundeu, Pisangan, Pondok Ranji, Rempoa, Rengas)
-[10:06:20]   Pamulang: 8 kelurahan (Bambu Apus, Benda Baru, Kedaung, Pamulang Barat, Pamulang Timur, Pondok Benda, Pondok Cabe Ilir, Pondok Cabe Udik)
-[10:06:20]   Pondok Aren: 10 kelurahan (Jurangmangu Barat, Jurangmangu Timur, Parigi Baru, Parigi Lama, Pondok Aren, Pondok Jaya, Pondok Kacang Barat, Pondok Kacang Timur, Pondok Karya, Pondok Pucung)
-[10:06:20]   Serpong: 9 kelurahan (Buaran, Ciater, Cilenggang, Lengkong Gudang, Lengkong Gudang Timur, Lengkong Wetan, Rawa Buntu, Rawa Mekar Jaya, Serpong)
-[10:06:20]   Serpong Utara: 7 kelurahan (Jelupang, Lengkong Karya, Pakualam, Pakujaya, Pakulonan, Pondok Jagung, Pondok Jagung Timur)
-[10:06:20]   Setu: 6 kelurahan (Babakan, Bhakti Jaya, Kademangan, Kranggan, Muncul, Setu)
-[10:07:21] Graf jalan: 66,209 simpul, 152,103 ruas
-[10:07:43] Objek bernama 'Puskesmas' di OSM (semua tag): 58
-[10:07:43] Puskesmas OSM: 26 di dalam kota, 18 di kota tetangga
-[10:07:43]   Di dalam kota: Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Puskesmas Bakti Jaya; Puskesmas Bambu Apus; Puskesmas Benda Baru; Puskesmas Ciputat; Puskesmas Jombang; Puskesmas Jurangmangu TImur; Puskesmas Kampung Sawah; Puskesmas Kelurahan Pondok Cabe Ilir; Puskesmas Kelurahan Rengas; Puskesmas Pamulang; Puskesmas Pondok Benda; Puskesmas Pondok Jagung; Puskesmas Rawa Mekar Jaya; Puskesmas Rawabuntu; Puskesmas Situ Gintung; UPT Puskesmas Ciputat Timur; UPT Puskesmas Kelurahan Pisangan; UPT Puskesmas Parigi; UPT Puskesmas Pondok Aren; UPT Puskesmas Pondok Kacang Timur
-[10:07:58]   PERINGATAN: lokasi Puskesmas Pondok Betung tidak ditemukan; dilewati
-[10:08:15]   Titik OSM di dalam kota yang tidak ada di daftar resmi (diabaikan): Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas
-[10:08:15]   Lokasi puskesmas resmi dari OpenStreetMap: 20
-[10:08:15]   Lokasi puskesmas resmi dari perkiraan: 9
-[10:08:15]   Lokasi puskesmas resmi dari Nominatim (OpenStreetMap): 5
-[10:08:15]     Puskesmas Keranggan -> perkiraan: titik tengah Kel. Kranggan
-[10:08:15]     Puskesmas Pondok Ranji -> perkiraan: titik tengah Kel. Pondok Ranji
-[10:08:15]     Puskesmas Serpong I -> perkiraan: titik tengah Kel. Serpong
-[10:08:15]     Puskesmas Serpong II -> perkiraan: titik tengah Kel. Lengkong Gudang
-[10:08:15]     Puskesmas Sawah Baru -> perkiraan: titik tengah Kel. Sawah Baru
-[10:08:15]     Puskesmas Lengkong Wetan -> perkiraan: titik tengah Kel. Lengkong Wetan
-[10:08:15]     Puskesmas Pamulang Timur -> perkiraan: titik tengah Kel. Pamulang Timur
-[10:08:15]     Puskesmas Ciater -> perkiraan: titik tengah Kel. Ciater
-[10:08:15]     Puskesmas Kedaung -> perkiraan: titik tengah Kel. Kedaung
-[10:08:15] Puskesmas akhir: 34 di dalam kota (daftar resmi), 18 di kota tetangga
-[10:09:35] Area permukiman OSM: 79.6 km² (48% luas kota)
-[10:09:35] Grid: 603 sel berpenduduk, total 1,474,284 jiwa
-[10:09:35] Menghitung matriks waktu tempuh…
-[10:09:36]   waktu tempuh 64/602 titik asal (0 detik)
-[10:09:36]   waktu tempuh 128/602 titik asal (1 detik)
-[10:09:36]   waktu tempuh 192/602 titik asal (1 detik)
-[10:09:37]   waktu tempuh 256/602 titik asal (2 detik)
-[10:09:37]   waktu tempuh 320/602 titik asal (2 detik)
-[10:09:38]   waktu tempuh 384/602 titik asal (2 detik)
-[10:09:38]   waktu tempuh 448/602 titik asal (3 detik)
-[10:09:38]   waktu tempuh 512/602 titik asal (3 detik)
-[10:09:39]   waktu tempuh 576/602 titik asal (4 detik)
-[10:09:39]   waktu tempuh 602/602 titik asal (4 detik)
-[10:09:39] Selesai dalam 373 detik. Data tersimpan di /home/runner/work/akseskota-tangsel/akseskota-tangsel/data/processed
+25 passed in 2.68s
+[10:13:54] Server https://overpass-api.de/api menjawab 502 tanpa data; coba server lain
+[10:13:55] Server https://overpass.private.coffee/api menjawab 200 tanpa data; coba server lain
+[10:13:55] Server https://overpass.kumi.systems/api menjawab 200 tanpa data; coba server lain
+[10:13:56] Server https://maps.mail.ru/osm/tools/overpass/api menjawab 504 tanpa data; coba server lain
+[10:15:53] Kecamatan: Ciputat, Ciputat Timur, Pamulang, Pondok Aren, Serpong, Serpong Utara, Setu
+[10:15:53]   luas kecamatan Ciputat: 21.1 km²
+[10:15:53]   luas kecamatan Ciputat Timur: 18.0 km²
+[10:15:53]   luas kecamatan Pamulang: 28.6 km²
+[10:15:53]   luas kecamatan Pondok Aren: 29.8 km²
+[10:15:53]   luas kecamatan Serpong: 28.4 km²
+[10:15:53]   luas kecamatan Serpong Utara: 22.6 km²
+[10:15:53]   luas kecamatan Setu: 16.7 km²
+[10:15:53] Batas: 1 kota, 7 kecamatan, 53 kelurahan
+[10:15:53]   Ciputat: 7 kelurahan (Cipayung, Ciputat, Jombang, Sawah Baru, Sawah Lama, Serua, Serua Indah)
+[10:15:53]   Ciputat Timur: 6 kelurahan (Cempaka Putih, Cireundeu, Pisangan, Pondok Ranji, Rempoa, Rengas)
+[10:15:53]   Pamulang: 8 kelurahan (Bambu Apus, Benda Baru, Kedaung, Pamulang Barat, Pamulang Timur, Pondok Benda, Pondok Cabe Ilir, Pondok Cabe Udik)
+[10:15:53]   Pondok Aren: 10 kelurahan (Jurangmangu Barat, Jurangmangu Timur, Parigi Baru, Parigi Lama, Pondok Aren, Pondok Jaya, Pondok Kacang Barat, Pondok Kacang Timur, Pondok Karya, Pondok Pucung)
+[10:15:53]   Serpong: 9 kelurahan (Buaran, Ciater, Cilenggang, Lengkong Gudang, Lengkong Gudang Timur, Lengkong Wetan, Rawa Buntu, Rawa Mekar Jaya, Serpong)
+[10:15:53]   Serpong Utara: 7 kelurahan (Jelupang, Lengkong Karya, Pakualam, Pakujaya, Pakulonan, Pondok Jagung, Pondok Jagung Timur)
+[10:15:53]   Setu: 6 kelurahan (Babakan, Bhakti Jaya, Kademangan, Kranggan, Muncul, Setu)
