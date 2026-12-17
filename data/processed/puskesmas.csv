@@ -1,0 +1,38 @@
+pkm_id,name,lon,lat,capacity,in_city
+0,Puskesmas Ciledug,106.704603,-6.227885,1.0,False
+1,Puskesmas Jombang,106.709438,-6.295555,1.0,True
+2,Puskesmas Jurangmangu TImur,106.730574,-6.264425,1.0,True
+3,Puskesmas Kelurahan Ulujami,106.762152,-6.245229,1.0,False
+4,Puskesmas Kelurahan Petukangan Selatan,106.754213,-6.240972,1.0,False
+5,Puskesmas Pondok Pinang,106.772496,-6.277148,1.0,False
+6,Puskesmas Kelurahan Bintaro,106.764488,-6.273027,1.0,False
+7,Puskesmas Kelurahan Lebak Bulus,106.779931,-6.307475,1.0,False
+8,UPT Puskesmas Pondok Aren,106.71779,-6.26301,1.0,True
+9,UPT Puskesmas Pondok Kacang Timur,106.689662,-6.255874,1.0,True
+10,UPT Puskesmas Parigi,106.692347,-6.274236,1.0,True
+11,Puskesmas Panunggangan,106.643699,-6.222398,1.0,False
+12,Puskesmas Pagedangan,106.630265,-6.293739,1.0,False
+13,Puskesmas Kelurahan Kelapa Dua,106.623163,-6.236168,1.0,False
+14,Puskesmas Suradita,106.634649,-6.359473,1.0,False
+15,Puskesmas Cilandak,106.793237,-6.306722,1.0,False
+16,Puskesmas Kecamatan Cilandak dan Rumah Bersalin,106.793266,-6.286793,1.0,False
+17,Puskesmas Petukangan Utara,106.753057,-6.226559,1.0,False
+18,Puskesmas Kecamatan Kebayoran Lama,106.778358,-6.249724,1.0,False
+19,Puskesmas Kelurahan Kebayoran Lama Utara,106.772508,-6.246396,1.0,False
+20,Puskesmas Cipulir I,106.775609,-6.235727,1.0,False
+21,Puskesmas Kecamatan Pesanggrahan,106.756081,-6.252129,1.0,False
+22,UPT Puskesmas Ciputat Timur,106.762376,-6.298336,1.0,True
+23,Puskesmas Kelurahan Rengas,106.751195,-6.278243,1.0,True
+24,UPT Puskesmas Kelurahan Pisangan,106.752694,-6.320227,1.0,True
+25,Puskesmas Ciputat,106.747168,-6.30954,1.0,True
+26,Puskesmas Rawabuntu,106.681115,-6.318056,1.0,True
+27,Puskesmas Benda Baru,106.715332,-6.33016,1.0,True
+28,Puskesmas Bambu Apus,106.727406,-6.329591,1.0,True
+29,Puskesmas Rawa Mekar Jaya,106.688931,-6.30024,1.0,True
+30,Puskesmas Situ Gintung,106.716258,-6.31309,1.0,True
+31,Puskesmas Cipadu,106.735505,-6.238033,1.0,False
+32,Puskesmas Pondok Jagung,106.656947,-6.265516,1.0,True
+33,Puskesmas Kampung Sawah,106.730177,-6.291922,1.0,True
+34,Puskesmas Kelurahan Pondok Cabe Ilir,106.76957,-6.339948,1.0,True
+35,Puskesmas Pondok Benda,106.707566,-6.325215,1.0,True
+36,Puskesmas Bakti Jaya,106.713535,-6.356118,1.0,True

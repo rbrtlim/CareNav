@@ -1,0 +1,28 @@
+{
+  "source": "osm",
+  "description": "Data OpenStreetMap Kota Tangerang Selatan; penduduk hasil estimasi dasimetrik.",
+  "created": "2026-12-17",
+  "cell_size_m": 500,
+  "tt_cutoff_min": 45,
+  "population_method": "Total 1,474,311 jiwa (Bappelitbangda, semester I 2025) dibagi menurut luas area permukiman OpenStreetMap",
+  "speeds_kph": {
+    "motorway": 55,
+    "motorway_link": 35,
+    "trunk": 35,
+    "trunk_link": 25,
+    "primary": 28,
+    "primary_link": 22,
+    "secondary": 24,
+    "secondary_link": 20,
+    "tertiary": 20,
+    "tertiary_link": 18,
+    "unclassified": 16,
+    "residential": 15,
+    "living_street": 10,
+    "service": 10,
+    "road": 15
+  },
+  "n_cells": 603,
+  "n_puskesmas": 37,
+  "runtime_s": 580.6
+}
