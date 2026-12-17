@@ -50,12 +50,11 @@ CONNECTOR_KPH = 12        # dari titik pusat sel / puskesmas ke simpul jalan ter
 
 
 def configure_osmnx() -> None:
-    """Overpass: batas waktu lebih panjang dan kueri dipecah per petak kecil agar tidak timeout."""
+    """Pengaturan Overpass untuk unduhan data kota."""
     import osmnx as ox
 
+    # Batas waktu lebih panjang; ukuran kueri tetap bawaan OSMnx agar tidak terpecah menjadi puluhan kueri kecil.
     ox.settings.requests_timeout = 600
-    ox.settings.overpass_settings = "[out:json][timeout:{timeout}]{maxsize}"
-    ox.settings.max_query_area_size = 15_000_000   # m2 per kueri (sekitar 15 km2)
     ox.settings.use_cache = True
     ox.settings.log_console = False
 
