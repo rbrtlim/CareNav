@@ -44,3 +44,17 @@
 [10:08:15]     Puskesmas Ciater -> perkiraan: titik tengah Kel. Ciater
 [10:08:15]     Puskesmas Kedaung -> perkiraan: titik tengah Kel. Kedaung
 [10:08:15] Puskesmas akhir: 34 di dalam kota (daftar resmi), 18 di kota tetangga
+[10:09:35] Area permukiman OSM: 79.6 km² (48% luas kota)
+[10:09:35] Grid: 603 sel berpenduduk, total 1,474,284 jiwa
+[10:09:35] Menghitung matriks waktu tempuh…
+[10:09:36]   waktu tempuh 64/602 titik asal (0 detik)
+[10:09:36]   waktu tempuh 128/602 titik asal (1 detik)
+[10:09:36]   waktu tempuh 192/602 titik asal (1 detik)
+[10:09:37]   waktu tempuh 256/602 titik asal (2 detik)
+[10:09:37]   waktu tempuh 320/602 titik asal (2 detik)
+[10:09:38]   waktu tempuh 384/602 titik asal (2 detik)
+[10:09:38]   waktu tempuh 448/602 titik asal (3 detik)
+[10:09:38]   waktu tempuh 512/602 titik asal (3 detik)
+[10:09:39]   waktu tempuh 576/602 titik asal (4 detik)
+[10:09:39]   waktu tempuh 602/602 titik asal (4 detik)
+[10:09:39] Selesai dalam 373 detik. Data tersimpan di /home/runner/work/akseskota-tangsel/akseskota-tangsel/data/processed
