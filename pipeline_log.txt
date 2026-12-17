@@ -25,3 +25,22 @@
 [10:06:20]   Serpong: 9 kelurahan (Buaran, Ciater, Cilenggang, Lengkong Gudang, Lengkong Gudang Timur, Lengkong Wetan, Rawa Buntu, Rawa Mekar Jaya, Serpong)
 [10:06:20]   Serpong Utara: 7 kelurahan (Jelupang, Lengkong Karya, Pakualam, Pakujaya, Pakulonan, Pondok Jagung, Pondok Jagung Timur)
 [10:06:20]   Setu: 6 kelurahan (Babakan, Bhakti Jaya, Kademangan, Kranggan, Muncul, Setu)
+[10:07:21] Graf jalan: 66,209 simpul, 152,103 ruas
+[10:07:43] Objek bernama 'Puskesmas' di OSM (semua tag): 58
+[10:07:43] Puskesmas OSM: 26 di dalam kota, 18 di kota tetangga
+[10:07:43]   Di dalam kota: Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Puskesmas Bakti Jaya; Puskesmas Bambu Apus; Puskesmas Benda Baru; Puskesmas Ciputat; Puskesmas Jombang; Puskesmas Jurangmangu TImur; Puskesmas Kampung Sawah; Puskesmas Kelurahan Pondok Cabe Ilir; Puskesmas Kelurahan Rengas; Puskesmas Pamulang; Puskesmas Pondok Benda; Puskesmas Pondok Jagung; Puskesmas Rawa Mekar Jaya; Puskesmas Rawabuntu; Puskesmas Situ Gintung; UPT Puskesmas Ciputat Timur; UPT Puskesmas Kelurahan Pisangan; UPT Puskesmas Parigi; UPT Puskesmas Pondok Aren; UPT Puskesmas Pondok Kacang Timur
+[10:07:58]   PERINGATAN: lokasi Puskesmas Pondok Betung tidak ditemukan; dilewati
+[10:08:15]   Titik OSM di dalam kota yang tidak ada di daftar resmi (diabaikan): Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas; Jalan Puskesmas
+[10:08:15]   Lokasi puskesmas resmi dari OpenStreetMap: 20
+[10:08:15]   Lokasi puskesmas resmi dari perkiraan: 9
+[10:08:15]   Lokasi puskesmas resmi dari Nominatim (OpenStreetMap): 5
+[10:08:15]     Puskesmas Keranggan -> perkiraan: titik tengah Kel. Kranggan
+[10:08:15]     Puskesmas Pondok Ranji -> perkiraan: titik tengah Kel. Pondok Ranji
+[10:08:15]     Puskesmas Serpong I -> perkiraan: titik tengah Kel. Serpong
+[10:08:15]     Puskesmas Serpong II -> perkiraan: titik tengah Kel. Lengkong Gudang
+[10:08:15]     Puskesmas Sawah Baru -> perkiraan: titik tengah Kel. Sawah Baru
+[10:08:15]     Puskesmas Lengkong Wetan -> perkiraan: titik tengah Kel. Lengkong Wetan
+[10:08:15]     Puskesmas Pamulang Timur -> perkiraan: titik tengah Kel. Pamulang Timur
+[10:08:15]     Puskesmas Ciater -> perkiraan: titik tengah Kel. Ciater
+[10:08:15]     Puskesmas Kedaung -> perkiraan: titik tengah Kel. Kedaung
+[10:08:15] Puskesmas akhir: 34 di dalam kota (daftar resmi), 18 di kota tetangga
