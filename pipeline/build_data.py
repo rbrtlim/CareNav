@@ -22,6 +22,8 @@ from __future__ import annotations
 import argparse
 import re
 import time
+
+import requests
 from pathlib import Path
 
 import geopandas as gpd
@@ -50,14 +52,61 @@ DEFAULT_SPEED = 15
 CONNECTOR_KPH = 12        # dari titik pusat sel / puskesmas ke simpul jalan terdekat
 
 
+OVERPASS_MIRRORS = [
+    "https://overpass-api.de/api",
+    "https://overpass.private.coffee/api",
+    "https://overpass.kumi.systems/api",
+    "https://maps.mail.ru/osm/tools/overpass/api",
+]
+OVERPASS_URL = OVERPASS_MIRRORS[0]
+
+
+def _use_mirror(url: str) -> None:
+    import osmnx as ox
+
+    global OVERPASS_URL
+    OVERPASS_URL = url
+    ox.settings.overpass_url = url
+    # Halaman /status hanya ada di server utama; di server cermin pemeriksaan itu dimatikan.
+    ox.settings.overpass_rate_limit = url == OVERPASS_MIRRORS[0]
+
+
 def configure_osmnx() -> None:
-    """Pengaturan Overpass untuk unduhan data kota."""
+    """Pengaturan Overpass: pilih server Overpass pertama yang menjawab."""
     import osmnx as ox
 
     # Batas waktu lebih panjang; ukuran kueri tetap bawaan OSMnx agar tidak terpecah menjadi puluhan kueri kecil.
     ox.settings.requests_timeout = 600
     ox.settings.use_cache = True
     ox.settings.log_console = False
+    for url in OVERPASS_MIRRORS:
+        try:
+            r = requests.post(url + "/interpreter", data={"data": "[out:json][timeout:25];node(1);out;"},
+                              headers=OVERPASS_HEADERS, timeout=60)
+            if r.ok:
+                _use_mirror(url)
+                log(f"Server Overpass: {url}")
+                return
+            log(f"Server {url} menjawab {r.status_code}; coba server lain")
+        except requests.RequestException as e:
+            log(f"Server {url} tidak dapat dihubungi ({type(e).__name__}); coba server lain")
+    _use_mirror(OVERPASS_MIRRORS[0])
+
+
+def osm_call(fn, *args, **kwargs):
+    """Jalankan unduhan OSMnx; bila server gagal, ulangi di server Overpass lain."""
+    start = OVERPASS_MIRRORS.index(OVERPASS_URL) if OVERPASS_URL in OVERPASS_MIRRORS else 0
+    order = OVERPASS_MIRRORS[start:] + OVERPASS_MIRRORS[:start]
+    last = None
+    for attempt, url in enumerate(order + order[:1]):
+        _use_mirror(url)
+        try:
+            return fn(*args, **kwargs)
+        except (requests.RequestException, ConnectionError, TimeoutError) as e:
+            last = e
+            log(f"Unduhan di {url} gagal ({type(e).__name__}); coba server lain")
+            time.sleep(10)
+    raise last
 
 
 def log(msg: str) -> None:
@@ -69,7 +118,7 @@ def load_boundaries() -> tuple[gpd.GeoSeries, gpd.GeoDataFrame]:
     """Mengembalikan (poligon kota dalam UTM, GeoDataFrame kelurahan dalam UTM dengan kolom name, kecamatan)."""
     import osmnx as ox
 
-    adm = ox.features.features_from_bbox(BBOX, tags={"boundary": "administrative", "admin_level": ["5", "6", "7"]})
+    adm = osm_call(ox.features.features_from_bbox, BBOX, tags={"boundary": "administrative", "admin_level": ["5", "6", "7"]})
     adm = adm[adm.geometry.type.isin(["Polygon", "MultiPolygon"])].copy()
     adm["admin_level"] = adm["admin_level"].astype(str)
     # Hanya relasi batas administrasi; gedung kantor (mis. "Kantor Kelurahan X") kadang ikut bertag admin_level.
@@ -139,7 +188,7 @@ def load_road_graph(city_geom_utm: gpd.GeoSeries) -> nx.MultiDiGraph:
     import osmnx as ox
 
     area = city_geom_utm.buffer(BUFFER_M).to_crs("EPSG:4326").iloc[0]
-    G = ox.graph.graph_from_polygon(area, network_type="drive", simplify=True, truncate_by_edge=True)
+    G = osm_call(ox.graph.graph_from_polygon, area, network_type="drive", simplify=True, truncate_by_edge=True)
     G = ox.truncate.largest_component(G, strongly=True)
     G = ox.projection.project_graph(G, to_crs=UTM)
     G = set_travel_times(G)
@@ -164,7 +213,7 @@ def load_puskesmas(city_geom_utm: gpd.GeoSeries) -> gpd.GeoDataFrame:
     import osmnx as ox
 
     area = city_geom_utm.buffer(BUFFER_M).to_crs("EPSG:4326").iloc[0]
-    f = ox.features.features_from_polygon(area, tags={"amenity": ["clinic", "doctors", "hospital"],
+    f = osm_call(ox.features.features_from_polygon, area, tags={"amenity": ["clinic", "doctors", "hospital"],
                                                       "healthcare": ["centre", "clinic", "doctor"]})
     f = f[["name", "geometry"]].copy() if "name" in f.columns else f.iloc[0:0][["geometry"]].assign(name=None)
     extra = _overpass_named_puskesmas(area)
@@ -199,7 +248,7 @@ def _overpass_named_puskesmas(area_ll) -> gpd.GeoDataFrame:
     w, s_, e, n = area_ll.bounds
     q = (f'[out:json][timeout:300];(nwr["name"~"puskesmas",i]({s_},{w},{n},{e}););out center tags;')
     try:
-        r = requests.post("https://overpass-api.de/api/interpreter", data={"data": q}, headers=OVERPASS_HEADERS, timeout=600)
+        r = requests.post(OVERPASS_URL + "/interpreter", data={"data": q}, headers=OVERPASS_HEADERS, timeout=600)
         r.raise_for_status()
         els = r.json().get("elements", [])
     except Exception as exc:  # noqa: BLE001
@@ -243,7 +292,7 @@ def load_buildings(city_geom_utm: gpd.GeoSeries, tile_m: float = 3000) -> gpd.Ge
         q = f'[out:json][timeout:300];way["building"]({s_},{w},{n},{e});out geom;'
         for attempt in range(4):
             try:
-                r = requests.post("https://overpass-api.de/api/interpreter", data={"data": q}, headers=OVERPASS_HEADERS, timeout=400)
+                r = requests.post(OVERPASS_URL + "/interpreter", data={"data": q}, headers=OVERPASS_HEADERS, timeout=400)
                 r.raise_for_status()
                 els = r.json().get("elements", [])
                 break
@@ -282,7 +331,7 @@ def load_residential(city_geom_utm: gpd.GeoSeries) -> gpd.GeoDataFrame:
     import osmnx as ox
 
     area = city_geom_utm.to_crs("EPSG:4326").iloc[0]
-    f = ox.features.features_from_polygon(area, tags={"landuse": ["residential"]})
+    f = osm_call(ox.features.features_from_polygon, area, tags={"landuse": ["residential"]})
     f = f[f.geometry.type.isin(["Polygon", "MultiPolygon"])].to_crs(UTM)
     f = gpd.GeoDataFrame(geometry=[unary_union(f.geometry).intersection(city_geom_utm.iloc[0])], crs=UTM)
     f = f.explode(index_parts=False).reset_index(drop=True)
