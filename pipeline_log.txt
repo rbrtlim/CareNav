@@ -8,3 +8,17 @@
 [09:21:38] Puskesmas OSM: 19 di dalam kota, 18 di kota tetangga
 [09:21:38]   Di dalam kota: Puskesmas Bakti Jaya; Puskesmas Bambu Apus; Puskesmas Benda Baru; Puskesmas Ciputat; Puskesmas Jombang; Puskesmas Jurangmangu TImur; Puskesmas Kampung Sawah; Puskesmas Kelurahan Pondok Cabe Ilir; Puskesmas Kelurahan Rengas; Puskesmas Pondok Benda; Puskesmas Pondok Jagung; Puskesmas Rawa Mekar Jaya; Puskesmas Rawabuntu; Puskesmas Situ Gintung; UPT Puskesmas Ciputat Timur; UPT Puskesmas Kelurahan Pisangan; UPT Puskesmas Parigi; UPT Puskesmas Pondok Aren; UPT Puskesmas Pondok Kacang Timur
 [09:21:38] PERINGATAN: kurang dari 35 puskesmas ditemukan di OSM. Lengkapi lewat data/raw/puskesmas.csv.
+[09:24:37] Area permukiman OSM: 79.6 km² (48% luas kota)
+[09:24:38] Grid: 603 sel berpenduduk, total 1,474,284 jiwa
+[09:24:38] Menghitung matriks waktu tempuh…
+[09:24:39]   waktu tempuh 64/602 titik asal (1 detik)
+[09:24:39]   waktu tempuh 128/602 titik asal (1 detik)
+[09:24:40]   waktu tempuh 192/602 titik asal (2 detik)
+[09:24:40]   waktu tempuh 256/602 titik asal (2 detik)
+[09:24:41]   waktu tempuh 320/602 titik asal (3 detik)
+[09:24:41]   waktu tempuh 384/602 titik asal (3 detik)
+[09:24:42]   waktu tempuh 448/602 titik asal (4 detik)
+[09:24:42]   waktu tempuh 512/602 titik asal (4 detik)
+[09:24:43]   waktu tempuh 576/602 titik asal (5 detik)
+[09:24:43]   waktu tempuh 602/602 titik asal (5 detik)
+[09:24:43] Selesai dalam 581 detik. Data tersimpan di /home/runner/work/akseskota-tangsel/akseskota-tangsel/data/processed
