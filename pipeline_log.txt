@@ -20,3 +20,4 @@
 [09:54:10]   Serpong: 9 kelurahan (Buaran, Ciater, Cilenggang, Lengkong Gudang, Lengkong Gudang Timur, Lengkong Wetan, Rawa Buntu, Rawa Mekar Jaya, Serpong)
 [09:54:10]   Serpong Utara: 7 kelurahan (Jelupang, Lengkong Karya, Pakualam, Pakujaya, Pakulonan, Pondok Jagung, Pondok Jagung Timur)
 [09:54:10]   Setu: 6 kelurahan (Babakan, Bhakti Jaya, Kademangan, Kranggan, Muncul, Setu)
+[09:56:55] Graf jalan: 66,209 simpul, 152,103 ruas
