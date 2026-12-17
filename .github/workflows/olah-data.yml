@@ -16,12 +16,12 @@ permissions:
 
 concurrency:
   group: olah-data
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - name: Ambil kode
         uses: actions/checkout@v4

@@ -201,13 +201,55 @@ def _overpass_named_puskesmas(area_ll) -> gpd.GeoDataFrame:
 
 
 # 4-5. Bangunan, grid, penduduk ---------------------------------------------------------------------------
-def load_buildings(city_geom_utm: gpd.GeoSeries) -> gpd.GeoDataFrame:
-    import osmnx as ox
+def load_buildings(city_geom_utm: gpd.GeoSeries, tile_m: float = 3000) -> gpd.GeoDataFrame:
+    """Jejak bangunan per petak 3 km langsung dari Overpass (lebih cepat dan hemat memori daripada OSMnx).
 
-    area = city_geom_utm.to_crs("EPSG:4326").iloc[0]
-    b = ox.features.features_from_polygon(area, tags={"building": True})
-    b = b[b.geometry.type.isin(["Polygon", "MultiPolygon"])].to_crs(UTM)
-    out = gpd.GeoDataFrame({"area_m2": b.geometry.area.values}, geometry=b.geometry.centroid.values, crs=UTM)
+    Hanya luas dan titik tengah tiap bangunan yang disimpan, karena itu yang dibutuhkan pemetaan dasimetrik.
+    """
+    import requests
+    from pyproj import Transformer
+    from shapely.geometry import Polygon
+
+    to_utm = Transformer.from_crs("EPSG:4326", UTM, always_xy=True)
+    to_ll = Transformer.from_crs(UTM, "EPSG:4326", always_xy=True)
+    city = city_geom_utm.iloc[0]
+    minx, miny, maxx, maxy = city.bounds
+    areas, cx, cy = [], [], []
+    tiles = [(x, y) for x in np.arange(minx, maxx, tile_m) for y in np.arange(miny, maxy, tile_m)
+             if box(x, y, x + tile_m, y + tile_m).intersects(city)]
+    t_start = time.time()
+    for i, (x, y) in enumerate(tiles, 1):
+        (w, s_), (e, n) = to_ll.transform(x, y), to_ll.transform(x + tile_m, y + tile_m)
+        q = f'[out:json][timeout:300];way["building"]({s_},{w},{n},{e});out geom;'
+        for attempt in range(4):
+            try:
+                r = requests.post("https://overpass-api.de/api/interpreter", data={"data": q}, timeout=400)
+                r.raise_for_status()
+                els = r.json().get("elements", [])
+                break
+            except Exception as exc:  # noqa: BLE001
+                log(f"  petak {i}: percobaan {attempt + 1} gagal ({exc}); mencoba lagi")
+                time.sleep(20 * (attempt + 1))
+        else:
+            raise RuntimeError(f"Gagal mengunduh bangunan petak {i}")
+        for el in els:
+            g = el.get("geometry")
+            if not g or len(g) < 4:
+                continue
+            xs, ys = to_utm.transform([p["lon"] for p in g], [p["lat"] for p in g])
+            poly = Polygon(zip(xs, ys))
+            if not poly.is_valid or poly.area <= 0:
+                continue
+            c = poly.centroid
+            if not (x <= c.x < x + tile_m and y <= c.y < y + tile_m):
+                continue  # hindari hitung ganda bangunan di perbatasan petak
+            areas.append(poly.area)
+            cx.append(c.x)
+            cy.append(c.y)
+        log(f"  bangunan petak {i}/{len(tiles)}: total {len(areas):,} ({time.time() - t_start:.0f} detik)")
+        time.sleep(1)
+    out = gpd.GeoDataFrame({"area_m2": areas}, geometry=gpd.points_from_xy(cx, cy), crs=UTM)
+    out = out[out.within(city)]
     log(f"Bangunan: {len(out):,} jejak, total {out['area_m2'].sum() / 1e6:,.1f} km²")
     return out
 
@@ -275,29 +317,49 @@ def travel_time_matrices(G: nx.MultiDiGraph, origins_xy: np.ndarray, pkm_xy: np.
     return _matrices_from_nodes(G, np.asarray(o_nodes), o_conn, np.asarray(p_nodes), p_conn, cutoff_min)
 
 
-def _matrices_from_nodes(G, o_nodes, o_conn, p_nodes, p_conn, cutoff_min):
+def _graph_to_csr(G: nx.MultiDiGraph):
+    from scipy import sparse
+
+    nodes = list(G.nodes)
+    idx = {n: i for i, n in enumerate(nodes)}
+    best: dict[tuple[int, int], float] = {}
+    for u, v, d in G.edges(data=True):
+        k = (idx[u], idx[v])
+        t = d["travel_time"]
+        if t < best.get(k, np.inf):
+            best[k] = t
+    rows = np.fromiter((k[0] for k in best), dtype=np.int64, count=len(best))
+    cols = np.fromiter((k[1] for k in best), dtype=np.int64, count=len(best))
+    vals = np.fromiter(best.values(), dtype=np.float64, count=len(best))
+    vals = np.maximum(vals, 1e-6)  # csgraph menganggap 0 sebagai tidak ada ruas
+    n = len(nodes)
+    return sparse.csr_matrix((vals, (rows, cols)), shape=(n, n)), idx
+
+
+def _matrices_from_nodes(G, o_nodes, o_conn, p_nodes, p_conn, cutoff_min, chunk: int = 64):
+    """Dijkstra dari banyak titik asal sekaligus (scipy, C) dengan batas waktu tempuh."""
+    from scipy.sparse.csgraph import dijkstra
+
+    csr, idx = _graph_to_csr(G)
+    o_idx = np.array([idx[n] for n in o_nodes])
+    p_idx = np.array([idx[n] for n in p_nodes])
+    uniq, inv = np.unique(o_idx, return_inverse=True)
     n, m = len(o_nodes), len(p_nodes)
     tt_pkm = np.full((n, m), np.inf, dtype=np.float32)
     tt_cell = np.full((n, n), np.inf, dtype=np.float32)
-    cache: dict = {}
     t_start = time.time()
-    for i, src in enumerate(o_nodes):
-        if src not in cache:
-            secs = nx.single_source_dijkstra_path_length(G, src, cutoff=cutoff_min * 60, weight="travel_time")
-            cache = {src: secs}  # cukup simpan satu; sel yang berurutan sering berbagi simpul
-        secs = cache[src]
-        base = o_conn[i]
-        for j, dst in enumerate(p_nodes):
-            s = secs.get(dst)
-            if s is not None:
-                tt_pkm[i, j] = base + s / 60 + p_conn[j]
-        for k, dst in enumerate(o_nodes):
-            s = secs.get(dst)
-            if s is not None:
-                tt_cell[i, k] = base + s / 60 + o_conn[k]
-        if (i + 1) % 100 == 0:
-            log(f"  waktu tempuh {i + 1}/{n} sel ({time.time() - t_start:.0f} detik)")
-    np.fill_diagonal(tt_cell, np.minimum(np.diag(tt_cell), 2 * o_conn + 1))
+    for a in range(0, len(uniq), chunk):
+        src = uniq[a:a + chunk]
+        dist = dijkstra(csr, directed=True, indices=src, limit=cutoff_min * 60)  # detik
+        to_p = dist[:, p_idx] / 60
+        to_o = dist[:, o_idx] / 60
+        for r, u in enumerate(range(a, a + len(src))):
+            rows = np.flatnonzero(inv == u)
+            for i in rows:
+                tt_pkm[i] = o_conn[i] + to_p[r] + p_conn
+                tt_cell[i] = o_conn[i] + to_o[r] + o_conn
+        log(f"  waktu tempuh {min(a + chunk, len(uniq))}/{len(uniq)} titik asal ({time.time() - t_start:.0f} detik)")
+    np.fill_diagonal(tt_cell, np.minimum(np.diag(tt_cell), 2 * np.asarray(o_conn) + 1))
     tt_pkm[tt_pkm > cutoff_min] = np.inf
     tt_cell[tt_cell > cutoff_min] = np.inf
     return tt_pkm, tt_cell
