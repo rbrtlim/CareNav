@@ -1,0 +1,10 @@
+{
+  "source": "sample",
+  "description": "DATA CONTOH sintetis untuk pengembangan. Bukan data Tangerang Selatan.",
+  "created": "2026-12-16",
+  "cell_size_m": 500,
+  "tt_cutoff_min": 45,
+  "population_method": "Total penduduk dibagi menurut luas bangunan sintetis",
+  "n_cells": 455,
+  "n_puskesmas": 39
+}

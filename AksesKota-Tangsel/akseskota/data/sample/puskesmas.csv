@@ -1,0 +1,40 @@
+pkm_id,name,lon,lat,capacity,in_city
+0,Puskesmas Contoh 01,106.725606,-6.315127,1.0,True
+1,Puskesmas Contoh 02,106.687542,-6.264144,1.0,True
+2,Puskesmas Contoh 03,106.663432,-6.319507,1.0,True
+3,Puskesmas Contoh 04,106.731074,-6.297672,1.0,True
+4,Puskesmas Contoh 05,106.688408,-6.278862,1.0,True
+5,Puskesmas Contoh 06,106.707223,-6.252328,1.0,True
+6,Puskesmas Contoh 07,106.72759,-6.25547,1.0,True
+7,Puskesmas Contoh 08,106.722006,-6.257086,1.0,True
+8,Puskesmas Contoh 09,106.726724,-6.253804,1.0,True
+9,Puskesmas Contoh 10,106.697975,-6.291451,1.0,True
+10,Puskesmas Contoh 11,106.726103,-6.278408,1.0,True
+11,Puskesmas Contoh 12,106.696566,-6.278069,1.0,True
+12,Puskesmas Contoh 13,106.68605,-6.285289,1.0,True
+13,Puskesmas Contoh 14,106.700405,-6.301917,1.0,True
+14,Puskesmas Contoh 15,106.691447,-6.296455,1.0,True
+15,Puskesmas Contoh 16,106.721119,-6.310434,1.0,True
+16,Puskesmas Contoh 17,106.726491,-6.31295,1.0,True
+17,Puskesmas Contoh 18,106.676775,-6.283742,1.0,True
+18,Puskesmas Contoh 19,106.680965,-6.321597,1.0,True
+19,Puskesmas Contoh 20,106.690106,-6.283442,1.0,True
+20,Puskesmas Contoh 21,106.695188,-6.271228,1.0,True
+21,Puskesmas Contoh 22,106.741031,-6.321067,1.0,True
+22,Puskesmas Contoh 23,106.735456,-6.29987,1.0,True
+23,Puskesmas Contoh 24,106.739396,-6.306632,1.0,True
+24,Puskesmas Contoh 25,106.71898,-6.288388,1.0,True
+25,Puskesmas Contoh 26,106.712771,-6.28312,1.0,True
+26,Puskesmas Contoh 27,106.655687,-6.317763,1.0,True
+27,Puskesmas Contoh 28,106.725673,-6.307244,1.0,True
+28,Puskesmas Contoh 29,106.671131,-6.320621,1.0,True
+29,Puskesmas Contoh 30,106.684991,-6.269456,1.0,True
+30,Puskesmas Contoh 31,106.68493,-6.256111,1.0,True
+31,Puskesmas Contoh 32,106.71815,-6.293334,1.0,True
+32,Puskesmas Contoh 33,106.654554,-6.290423,1.0,True
+33,Puskesmas Contoh 34,106.681902,-6.279654,1.0,True
+34,Puskesmas Contoh 35,106.731133,-6.252865,1.0,True
+35,Puskesmas Tetangga Contoh 1,106.764963,-6.275909,1.0,False
+36,Puskesmas Tetangga Contoh 2,106.679905,-6.233285,1.0,False
+37,Puskesmas Tetangga Contoh 3,106.635037,-6.314091,1.0,False
+38,Puskesmas Tetangga Contoh 4,106.720095,-6.356715,1.0,False
