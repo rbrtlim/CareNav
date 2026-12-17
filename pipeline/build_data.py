@@ -49,6 +49,17 @@ DEFAULT_SPEED = 15
 CONNECTOR_KPH = 12        # dari titik pusat sel / puskesmas ke simpul jalan terdekat
 
 
+def configure_osmnx() -> None:
+    """Overpass: batas waktu lebih panjang dan kueri dipecah per petak kecil agar tidak timeout."""
+    import osmnx as ox
+
+    ox.settings.requests_timeout = 600
+    ox.settings.overpass_settings = "[out:json][timeout:{timeout}]{maxsize}"
+    ox.settings.max_query_area_size = 15_000_000   # m2 per kueri (sekitar 15 km2)
+    ox.settings.use_cache = True
+    ox.settings.log_console = False
+
+
 def log(msg: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
@@ -72,11 +83,15 @@ def load_boundaries() -> tuple[gpd.GeoSeries, gpd.GeoDataFrame]:
         return city_geom, kel[["name", "kecamatan", "geometry"]]
 
     adm = adm.to_crs(UTM)
-    inside = adm.representative_point().within(city_geom.iloc[0].buffer(50))
+    city_poly = city_geom.iloc[0]
+    overlap = adm.geometry.intersection(city_poly).area / adm.geometry.area.clip(lower=1)
+    inside = overlap > 0.5
     kec = adm[(adm["admin_level"] == "6") & inside][["name", "geometry"]].rename(columns={"name": "kecamatan"})
+    kec = kec.dissolve(by="kecamatan", as_index=False)
     kel = adm[(adm["admin_level"] == "7") & inside][["name", "geometry"]].copy()
     if kel.empty:
         raise RuntimeError("Batas kelurahan (admin_level 7) tidak ditemukan. Sediakan data/raw/kelurahan.geojson.")
+    log(f"Kecamatan: {', '.join(sorted(kec['kecamatan']))}")
     pts = kel.copy()
     pts["geometry"] = kel.representative_point()
     joined = gpd.sjoin(pts, kec, how="left", predicate="within")
@@ -84,6 +99,8 @@ def load_boundaries() -> tuple[gpd.GeoSeries, gpd.GeoDataFrame]:
     kel["name"] = kel["name"].str.replace(r"^(Kelurahan|Desa)\s+", "", regex=True).str.strip()
     kel = kel.dissolve(by=["name", "kecamatan"], as_index=False)
     log(f"Batas: 1 kota, {kec.shape[0]} kecamatan, {len(kel)} kelurahan")
+    for k, g in kel.groupby("kecamatan"):
+        log(f"  {k}: {len(g)} kelurahan ({', '.join(sorted(g['name']))})")
     return city_geom, kel[["name", "kecamatan", "geometry"]]
 
 
@@ -112,6 +129,8 @@ def load_road_graph(city_geom_utm: gpd.GeoSeries) -> nx.MultiDiGraph:
 
 # 3. Puskesmas ------------------------------------------------------------------------------------------
 PKM_RE = re.compile(r"\bpuskesmas\b|\bpkm\b", re.IGNORECASE)
+# Puskesmas pembantu (pustu) adalah jaringan, bukan puskesmas induk; dikecualikan agar sesuai 35 puskesmas resmi.
+PUSTU_RE = re.compile(r"pembantu|\bpustu\b|keliling", re.IGNORECASE)
 
 
 def load_puskesmas(city_geom_utm: gpd.GeoSeries) -> gpd.GeoDataFrame:
@@ -127,7 +146,13 @@ def load_puskesmas(city_geom_utm: gpd.GeoSeries) -> gpd.GeoDataFrame:
     area = city_geom_utm.buffer(BUFFER_M).to_crs("EPSG:4326").iloc[0]
     f = ox.features.features_from_polygon(area, tags={"amenity": ["clinic", "doctors", "hospital"],
                                                       "healthcare": ["centre", "clinic", "doctor"]})
-    f = f[f["name"].fillna("").str.contains(PKM_RE)].to_crs(UTM).copy()
+    f = f[["name", "geometry"]].copy() if "name" in f.columns else f.iloc[0:0][["geometry"]].assign(name=None)
+    extra = _overpass_named_puskesmas(area)
+    if not extra.empty:
+        f = pd.concat([f.to_crs("EPSG:4326"), extra], ignore_index=True)
+        f = gpd.GeoDataFrame(f, geometry="geometry", crs="EPSG:4326")
+    names = f["name"].fillna("")
+    f = f[names.str.contains(PKM_RE) & ~names.str.contains(PUSTU_RE)].to_crs(UTM).copy()
     f["geometry"] = f.geometry.representative_point()
     f["name"] = f["name"].str.strip()
     # hapus duplikat: nama sama atau titik berjarak < 100 m
@@ -140,9 +165,39 @@ def load_puskesmas(city_geom_utm: gpd.GeoSeries) -> gpd.GeoDataFrame:
     f = f.loc[keep]
     f["in_city"] = f.geometry.within(city_geom_utm.iloc[0])
     log(f"Puskesmas OSM: {int(f['in_city'].sum())} di dalam kota, {int((~f['in_city']).sum())} di kota tetangga")
+    log("  Di dalam kota: " + "; ".join(sorted(f.loc[f['in_city'], 'name'])))
     if f["in_city"].sum() < 35:
         log("PERINGATAN: kurang dari 35 puskesmas ditemukan di OSM. Lengkapi lewat data/raw/puskesmas.csv.")
     return gpd.GeoDataFrame(f[["name", "in_city", "geometry"]], crs=UTM)
+
+
+def _overpass_named_puskesmas(area_ll) -> gpd.GeoDataFrame:
+    """Semua objek OSM yang namanya memuat 'Puskesmas', apa pun tag-nya (banyak puskesmas tidak bertag klinik)."""
+    import requests
+    from shapely.geometry import Point
+
+    w, s_, e, n = area_ll.bounds
+    q = (f'[out:json][timeout:300];(nwr["name"~"puskesmas",i]({s_},{w},{n},{e}););out center tags;')
+    try:
+        r = requests.post("https://overpass-api.de/api/interpreter", data={"data": q}, timeout=600)
+        r.raise_for_status()
+        els = r.json().get("elements", [])
+    except Exception as exc:  # noqa: BLE001
+        log(f"PERINGATAN: kueri nama puskesmas gagal ({exc}); hanya memakai tag fasilitas kesehatan.")
+        return gpd.GeoDataFrame({"name": [], "geometry": []}, geometry="geometry", crs="EPSG:4326")
+    rows = []
+    for el in els:
+        lat = el.get("lat", el.get("center", {}).get("lat"))
+        lon = el.get("lon", el.get("center", {}).get("lon"))
+        name = el.get("tags", {}).get("name")
+        if lat is None or lon is None or not name:
+            continue
+        pt = Point(lon, lat)
+        if area_ll.contains(pt):
+            rows.append({"name": name, "geometry": pt})
+    log(f"Objek bernama 'Puskesmas' di OSM (semua tag): {len(rows)}")
+    return gpd.GeoDataFrame(rows, geometry="geometry", crs="EPSG:4326") if rows else \
+        gpd.GeoDataFrame({"name": [], "geometry": []}, geometry="geometry", crs="EPSG:4326")
 
 
 # 4-5. Bangunan, grid, penduduk ---------------------------------------------------------------------------
@@ -251,6 +306,7 @@ def _matrices_from_nodes(G, o_nodes, o_conn, p_nodes, p_conn, cutoff_min):
 # Utama --------------------------------------------------------------------------------------------------
 def build(out_dir: Path = config.PROCESSED_DIR, total_pop: float = config.TOTAL_POPULATION) -> None:
     t0 = time.time()
+    configure_osmnx()
     city, kel = load_boundaries()
     G = load_road_graph(city)
     pkm = load_puskesmas(city)
