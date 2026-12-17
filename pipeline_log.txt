@@ -1,4 +1,4 @@
-........................                                                 [100%]
-24 passed in 2.07s
+.........................                                                [100%]
+25 passed in 3.09s
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/osmnx/_overpass.py:312: UserWarning: This area is 37 times your configured Overpass max query area size. It will automatically be divided up into multiple sub-queries accordingly. This may take a long time.
   multi_poly_proj = utils_geo._consolidate_subdivide_geometry(poly_proj)
