@@ -130,10 +130,14 @@ def load_boundaries() -> tuple[gpd.GeoSeries, gpd.GeoDataFrame]:
     adm["admin_level"] = adm["admin_level"].astype(str)
     # Hanya relasi batas administrasi; gedung kantor (mis. "Kantor Kelurahan X") kadang ikut bertag admin_level.
     if "element" in adm.index.names:
-        adm = adm[adm.index.get_level_values("element") == "relation"]
+        adm = adm[adm.index.get_level_values("element").isin(["relation", "way"])]
     if "boundary" in adm.columns:
         adm = adm[adm["boundary"] == "administrative"]
     adm = adm[~adm["name"].fillna("").str.match(r"(?i)^(kantor|kua\b)")]
+    # buang poligon kecil (gedung) dan duplikat nama-level: simpan yang terluas
+    a_km2 = adm.to_crs(UTM).geometry.area / 1e6
+    adm = adm[a_km2 > 0.2].assign(_a=a_km2[a_km2 > 0.2])
+    adm = adm.sort_values("_a", ascending=False).drop_duplicates(["name", "admin_level"]).drop(columns="_a")
     city = adm[(adm["admin_level"] == "5") & adm["name"].str.contains(CITY_NAME, case=False, na=False)]
     if city.empty:
         raise RuntimeError("Batas Kota Tangerang Selatan (admin_level 5) tidak ditemukan di OSM.")
@@ -209,7 +213,7 @@ PKM_RE = re.compile(r"\bpuskesmas\b|\bpkm\b", re.IGNORECASE)
 PUSTU_RE = re.compile(r"pembantu|\bpustu\b|keliling", re.IGNORECASE)
 
 
-def load_puskesmas(city_geom_utm: gpd.GeoSeries) -> gpd.GeoDataFrame:
+def load_puskesmas(city_geom_utm: gpd.GeoSeries, kel: gpd.GeoDataFrame | None = None) -> gpd.GeoDataFrame:
     if (RAW / "puskesmas.csv").exists():
         df = pd.read_csv(RAW / "puskesmas.csv")
         g = gpd.GeoDataFrame(df, geometry=gpd.points_from_xy(df.lon, df.lat), crs="EPSG:4326").to_crs(UTM)
@@ -240,11 +244,95 @@ def load_puskesmas(city_geom_utm: gpd.GeoSeries) -> gpd.GeoDataFrame:
         keep.append(idx)
     f = f.loc[keep]
     f["in_city"] = f.geometry.within(city_geom_utm.iloc[0])
+    f["lokasi_sumber"] = "OpenStreetMap"
     log(f"Puskesmas OSM: {int(f['in_city'].sum())} di dalam kota, {int((~f['in_city']).sum())} di kota tetangga")
     log("  Di dalam kota: " + "; ".join(sorted(f.loc[f['in_city'], 'name'])))
-    if f["in_city"].sum() < 35:
+    f = gpd.GeoDataFrame(f[["name", "in_city", "lokasi_sumber", "geometry"]], crs=UTM)
+    if (RAW / "puskesmas_resmi.csv").exists() and kel is not None:
+        f = reconcile_official(f, pd.read_csv(RAW / "puskesmas_resmi.csv"), city_geom_utm, kel)
+    elif f["in_city"].sum() < 35:
         log("PERINGATAN: kurang dari 35 puskesmas ditemukan di OSM. Lengkapi lewat data/raw/puskesmas.csv.")
-    return gpd.GeoDataFrame(f[["name", "in_city", "geometry"]], crs=UTM)
+    return f
+
+
+def pkm_key(name: str) -> str:
+    """Kunci pencocokan nama: 'UPT Puskesmas Kelurahan Jurangmangu TImur' -> 'jurangmangutimur'."""
+    t = re.sub(r"[^a-z0-9 ]", " ", str(name).lower())
+    drop = {"upt", "uptd", "puskesmas", "pkm", "kelurahan", "kecamatan", "kota", "tangerang", "selatan"}
+    roman = {"i": "1", "ii": "2", "iii": "3"}
+    toks = [roman.get(w, w) for w in t.split() if w not in drop]
+    k = "".join(toks)
+    return k.replace("bhakti", "bakti").replace("keranggan", "kranggan").replace("rawabuntu", "rawabuntu")
+
+
+def _nominatim(query: str, city_ll) -> tuple[float, float] | None:
+    w, s_, e, n = city_ll.bounds
+    try:
+        r = requests.get("https://nominatim.openstreetmap.org/search",
+                         params={"q": query, "format": "jsonv2", "limit": 5, "countrycodes": "id",
+                                 "viewbox": f"{w},{n},{e},{s_}", "bounded": 1},
+                         headers=OVERPASS_HEADERS, timeout=60)
+        r.raise_for_status()
+        from shapely.geometry import Point
+        for it in r.json():
+            pt = Point(float(it["lon"]), float(it["lat"]))
+            if city_ll.contains(pt) and PKM_RE.search(it.get("display_name", "")):
+                return pt.x, pt.y
+    except Exception as exc:  # noqa: BLE001
+        log(f"  Nominatim gagal untuk '{query}': {exc}")
+    finally:
+        time.sleep(1.1)   # kebijakan pemakaian Nominatim: maks. 1 permintaan/detik
+    return None
+
+
+def reconcile_official(f: gpd.GeoDataFrame, official: pd.DataFrame, city_geom_utm, kel) -> gpd.GeoDataFrame:
+    """Daftar 35 puskesmas resmi (Kepwali Tangsel No. 445.4/Kep.287-Huk/2022) sebagai acuan.
+
+    Urutan lokasi: (1) titik OSM yang namanya cocok, (2) geocoding Nominatim (OSM),
+    (3) cadangan: titik tengah kelurahan yang ditulis di daftar (ditandai 'perkiraan')."""
+    from shapely.geometry import Point
+
+    inside = f[f["in_city"]].copy()
+    inside["key"] = inside["name"].map(pkm_key)
+    used, rows = set(), []
+    city_ll = city_geom_utm.to_crs("EPSG:4326").iloc[0]
+    kel_key = {pkm_key(n): g for n, g in zip(kel["name"], kel.geometry)}
+    for r in official.itertuples():
+        k = pkm_key(r.nama)
+        cand = [i for i, kk in inside["key"].items() if i not in used and kk == k]
+        if not cand:
+            cand = [i for i, kk in inside["key"].items() if i not in used and (kk.startswith(k) or k.startswith(kk))
+                    and min(len(kk), len(k)) >= 5]
+        name = f"Puskesmas {r.nama}"
+        if cand:
+            i = cand[0]
+            used.add(i)
+            rows.append({"name": name, "in_city": True, "lokasi_sumber": "OpenStreetMap",
+                         "geometry": inside.loc[i, "geometry"]})
+            continue
+        ll = _nominatim(f"Puskesmas {r.nama}, Tangerang Selatan", city_ll)
+        if ll:
+            g = gpd.GeoSeries([Point(*ll)], crs="EPSG:4326").to_crs(UTM).iloc[0]
+            rows.append({"name": name, "in_city": True, "lokasi_sumber": "Nominatim (OpenStreetMap)", "geometry": g})
+            continue
+        kg = kel_key.get(pkm_key(r.kelurahan_cadangan))
+        if kg is not None:
+            rows.append({"name": name, "in_city": True,
+                         "lokasi_sumber": f"perkiraan: titik tengah Kel. {r.kelurahan_cadangan}",
+                         "geometry": kg.representative_point()})
+        else:
+            log(f"  PERINGATAN: lokasi {name} tidak ditemukan; dilewati")
+    extra = inside.loc[[i for i in inside.index if i not in used], "name"].tolist()
+    if extra:
+        log("  Titik OSM di dalam kota yang tidak ada di daftar resmi (diabaikan): " + "; ".join(extra))
+    res = gpd.GeoDataFrame(rows, geometry="geometry", crs=UTM)
+    for src, n in res["lokasi_sumber"].str.replace(r":.*", "", regex=True).value_counts().items():
+        log(f"  Lokasi puskesmas resmi dari {src}: {n}")
+    for r in res[res["lokasi_sumber"].str.startswith("perkiraan")].itertuples():
+        log(f"    {r.name} -> {r.lokasi_sumber}")
+    out = pd.concat([res, f[~f["in_city"]]], ignore_index=True)
+    log(f"Puskesmas akhir: {len(res)} di dalam kota (daftar resmi), {int((~f['in_city']).sum())} di kota tetangga")
+    return gpd.GeoDataFrame(out, geometry="geometry", crs=UTM)
 
 
 def _overpass_named_puskesmas(area_ll) -> gpd.GeoDataFrame:
@@ -473,7 +561,7 @@ def build(out_dir: Path = config.PROCESSED_DIR, total_pop: float = config.TOTAL_
     configure_osmnx()
     city, kel = load_boundaries()
     G = load_road_graph(city)
-    pkm = load_puskesmas(city)
+    pkm = load_puskesmas(city, kel)
     residential = load_residential(city)
 
     pop_table = None
@@ -500,7 +588,8 @@ def build(out_dir: Path = config.PROCESSED_DIR, total_pop: float = config.TOTAL_
     pkm_ll = pkm.to_crs("EPSG:4326")
     puskesmas = pd.DataFrame({"pkm_id": range(len(pkm)), "name": pkm["name"].values,
                               "lon": pkm_ll.geometry.x.round(6).values, "lat": pkm_ll.geometry.y.round(6).values,
-                              "capacity": 1.0, "in_city": pkm["in_city"].values})
+                              "capacity": 1.0, "in_city": pkm["in_city"].values,
+                              "lokasi_sumber": pkm["lokasi_sumber"].values if "lokasi_sumber" in pkm else "OpenStreetMap"})
 
     kel_ll = kel.to_crs("EPSG:4326")
     kel_area = kel.geometry.area / 1e6
