@@ -265,7 +265,7 @@ def pkm_key(name: str) -> str:
     return k.replace("bhakti", "bakti").replace("keranggan", "kranggan").replace("rawabuntu", "rawabuntu")
 
 
-def _nominatim(query: str, city_ll) -> tuple[float, float] | None:
+def _nominatim(query: str, city_ll, need_pkm: bool = True) -> tuple[float, float] | None:
     w, s_, e, n = city_ll.bounds
     try:
         r = requests.get("https://nominatim.openstreetmap.org/search",
@@ -276,7 +276,7 @@ def _nominatim(query: str, city_ll) -> tuple[float, float] | None:
         from shapely.geometry import Point
         for it in r.json():
             pt = Point(float(it["lon"]), float(it["lat"]))
-            if city_ll.contains(pt) and PKM_RE.search(it.get("display_name", "")):
+            if city_ll.contains(pt) and (not need_pkm or PKM_RE.search(it.get("display_name", ""))):
                 return pt.x, pt.y
     except Exception as exc:  # noqa: BLE001
         log(f"  Nominatim gagal untuk '{query}': {exc}")
@@ -320,6 +320,12 @@ def reconcile_official(f: gpd.GeoDataFrame, official: pd.DataFrame, city_geom_ut
             rows.append({"name": name, "in_city": True,
                          "lokasi_sumber": f"perkiraan: titik tengah Kel. {r.kelurahan_cadangan}",
                          "geometry": kg.representative_point()})
+            continue
+        ll = _nominatim(f"{r.kelurahan_cadangan}, Tangerang Selatan", city_ll, need_pkm=False)
+        if ll:
+            g = gpd.GeoSeries([Point(*ll)], crs="EPSG:4326").to_crs(UTM).iloc[0]
+            rows.append({"name": name, "in_city": True,
+                         "lokasi_sumber": f"perkiraan: titik Kel. {r.kelurahan_cadangan} (Nominatim)", "geometry": g})
         else:
             log(f"  PERINGATAN: lokasi {name} tidak ditemukan; dilewati")
     extra = inside.loc[[i for i in inside.index if i not in used], "name"].tolist()
