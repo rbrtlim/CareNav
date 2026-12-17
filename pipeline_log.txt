@@ -4,3 +4,19 @@
 [09:45:23] Server https://overpass.private.coffee/api menjawab 200 tanpa data; coba server lain
 [09:45:24] Server https://overpass.kumi.systems/api menjawab 200 tanpa data; coba server lain
 [09:45:26] Server https://maps.mail.ru/osm/tools/overpass/api menjawab 504 tanpa data; coba server lain
+[09:54:10] Kecamatan: Ciputat, Ciputat Timur, Pamulang, Pondok Aren, Serpong, Serpong Utara, Setu
+[09:54:10]   luas kecamatan Ciputat: 21.1 km²
+[09:54:10]   luas kecamatan Ciputat Timur: 18.0 km²
+[09:54:10]   luas kecamatan Pamulang: 28.6 km²
+[09:54:10]   luas kecamatan Pondok Aren: 29.8 km²
+[09:54:10]   luas kecamatan Serpong: 28.4 km²
+[09:54:10]   luas kecamatan Serpong Utara: 22.6 km²
+[09:54:10]   luas kecamatan Setu: 16.7 km²
+[09:54:10] Batas: 1 kota, 7 kecamatan, 53 kelurahan
+[09:54:10]   Ciputat: 7 kelurahan (Cipayung, Ciputat, Jombang, Sawah Baru, Sawah Lama, Serua, Serua Indah)
+[09:54:10]   Ciputat Timur: 6 kelurahan (Cempaka Putih, Cireundeu, Pisangan, Pondok Ranji, Rempoa, Rengas)
+[09:54:10]   Pamulang: 8 kelurahan (Bambu Apus, Benda Baru, Kedaung, Pamulang Barat, Pamulang Timur, Pondok Benda, Pondok Cabe Ilir, Pondok Cabe Udik)
+[09:54:10]   Pondok Aren: 10 kelurahan (Jurangmangu Barat, Jurangmangu Timur, Parigi Baru, Parigi Lama, Pondok Aren, Pondok Jaya, Pondok Kacang Barat, Pondok Kacang Timur, Pondok Karya, Pondok Pucung)
+[09:54:10]   Serpong: 9 kelurahan (Buaran, Ciater, Cilenggang, Lengkong Gudang, Lengkong Gudang Timur, Lengkong Wetan, Rawa Buntu, Rawa Mekar Jaya, Serpong)
+[09:54:10]   Serpong Utara: 7 kelurahan (Jelupang, Lengkong Karya, Pakualam, Pakujaya, Pakulonan, Pondok Jagung, Pondok Jagung Timur)
+[09:54:10]   Setu: 6 kelurahan (Babakan, Bhakti Jaya, Kademangan, Kranggan, Muncul, Setu)
