@@ -13,10 +13,14 @@ theme.page_header("Metodologi", "Ringkasan data, metode, dan asumsi yang dipakai
 theme.sample_banner(ds)
 
 theme.section("Data")
+_pk = ds.puskesmas
+_n_in = int(_pk["in_city"].sum())
 st.dataframe([
-    {"Data": "Lokasi puskesmas", "Sumber": "OpenStreetMap, dicocokkan dengan Keputusan Wali Kota Tangsel 2022",
-     "Keterangan": f"{len(ds.puskesmas)} titik, termasuk puskesmas kota tetangga di dekat batas"},
-    {"Data": "Jaringan jalan dan jejak bangunan", "Sumber": "OpenStreetMap (diunduh dengan OSMnx)",
+    {"Data": "Daftar puskesmas", "Sumber": "Keputusan Wali Kota Tangsel No. 445.4/Kep.287-Huk/2022 (35 puskesmas)",
+     "Keterangan": f"{_n_in} puskesmas di dalam kota + {len(_pk) - _n_in} puskesmas kota tetangga di dekat batas"},
+    {"Data": "Lokasi puskesmas", "Sumber": "OpenStreetMap; bila tidak ada, pencarian alamat Nominatim (OpenStreetMap)",
+     "Keterangan": "Lokasi yang tidak ditemukan diperkirakan di titik tengah kelurahannya (lihat tabel di bawah)"},
+    {"Data": "Jaringan jalan dan area permukiman", "Sumber": "OpenStreetMap (diunduh dengan OSMnx)",
      "Keterangan": "Waktu tempuh dihitung dari panjang ruas dan kecepatan per kelas jalan"},
     {"Data": "Penduduk", "Sumber": meta.get("population_method", "-"),
      "Keterangan": f"Total {num(ds.total_pop)} jiwa; total kota mengacu pada data semester I 2025"},
@@ -24,11 +28,17 @@ st.dataframe([
      "Keterangan": f"{ds.cells['kelurahan'].nunique()} kelurahan berpenduduk"},
 ], hide_index=True, width="stretch")
 st.caption(f"Data diolah pada {meta.get('created', '-')}. {meta.get('description', '')}")
+if "lokasi_sumber" in _pk.columns:
+    _est = _pk[_pk["in_city"] & _pk["lokasi_sumber"].astype(str).str.startswith("perkiraan")]
+    with st.expander(f"Sumber lokasi tiap puskesmas ({len(_est)} lokasi perkiraan)"):
+        st.dataframe(_pk.loc[_pk["in_city"], ["name", "lokasi_sumber", "lat", "lon"]]
+                     .rename(columns={"name": "Puskesmas", "lokasi_sumber": "Sumber lokasi"}),
+                     hide_index=True, width="stretch")
 
 theme.section("Metode")
 st.markdown("**1. Estimasi sebaran penduduk.** Penduduk dibagikan ke sel grid "
-            f"{config.CELL_SIZE_M} m × {config.CELL_SIZE_M} m secara proporsional terhadap luas bangunan di "
-            "setiap sel (pemetaan dasimetrik).")
+            f"{config.CELL_SIZE_M} m × {config.CELL_SIZE_M} m secara proporsional terhadap luas area "
+            "permukiman OpenStreetMap (landuse=residential) di setiap sel (pemetaan dasimetrik).")
 st.markdown("**2. Waktu tempuh.** Waktu tempuh terpendek dari pusat sel ke setiap puskesmas dan ke setiap sel lain "
             f"dihitung dengan algoritma Dijkstra pada graf jalan. Waktu di atas {config.TT_CUTOFF_MIN} menit "
             "dianggap tidak terjangkau.")
@@ -64,7 +74,8 @@ st.dataframe([
 
 theme.section("Keterbatasan")
 st.markdown("- Kelengkapan data OpenStreetMap berbeda antarwilayah.\n"
-            "- Data penduduk bersifat estimasi; sebaran di dalam kelurahan mengikuti luas bangunan.\n"
+            "- Data penduduk bersifat estimasi; sebaran di dalam kota mengikuti luas area permukiman OSM.\n"
+            "- Sebagian lokasi puskesmas masih perkiraan (titik tengah kelurahan) karena belum ada di OSM.\n"
             "- Analisis hanya mencakup puskesmas, belum termasuk klinik swasta dan praktik dokter mandiri.\n"
             "- Waktu tempuh belum memperhitungkan kemacetan pada jam sibuk.\n"
             "- Rekomendasi bersifat pertimbangan awal dan tidak menggantikan ketentuan perizinan dalam "

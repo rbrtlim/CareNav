@@ -58,7 +58,7 @@ Prosesnya kira-kira 5 sampai 20 menit, tergantung kecepatan internet. Hasilnya t
 1. Batas kota, kecamatan, dan kelurahan (OSM `admin_level` 5, 6, 7)
 2. Jaringan jalan dengan penyangga 3 km di sekitar kota, beserta kecepatan efektif per kelas jalan
 3. Puskesmas dari OSM, termasuk puskesmas kota tetangga di dekat batas
-4. Jejak bangunan untuk membagi penduduk (pemetaan dasimetrik)
+4. Area permukiman (landuse=residential) untuk membagi penduduk (pemetaan dasimetrik)
 5. Grid 500 m, lalu matriks waktu tempuh dengan algoritma Dijkstra
 
 **Data tambahan opsional** (letakkan di `data/raw/`, lalu jalankan ulang pipeline):
@@ -69,7 +69,7 @@ Prosesnya kira-kira 5 sampai 20 menit, tergantung kecepatan internet. Hasilnya t
 | `puskesmas.csv` | `name`, `lat`, `lon`, `in_city` | Melengkapi atau mengganti daftar puskesmas dari OSM (misalnya bila kurang dari 35) |
 | `kelurahan.geojson` | properti `name`, `kecamatan` | Mengganti batas kelurahan dari OSM |
 
-Tanpa `penduduk_kelurahan.csv`, total penduduk 1.474.311 jiwa (semester I 2025) dibagi ke grid menurut luas bangunan.
+Tanpa `penduduk_kelurahan.csv`, total penduduk 1.474.311 jiwa (semester I 2025) dibagi ke grid menurut luas area permukiman OSM.
 
 Data contoh bisa dibuat ulang dengan `python -m pipeline.make_sample`.
 
@@ -122,6 +122,7 @@ Terdapat 24 uji unit. Di antaranya: contoh hitung manual E2SFCA, batas nilai Gin
 ## 9. Keterbatasan
 
 - Kecepatan per kelas jalan adalah asumsi. Kalibrasikan dengan uji akurasi waktu tempuh di halaman Evaluasi Model.
-- Penduduk di dalam kelurahan dibagi menurut luas bangunan OSM, yang kelengkapannya berbeda antarwilayah.
+- Penduduk dibagi menurut luas area permukiman OSM, yang kelengkapannya berbeda antarwilayah.
+- Daftar puskesmas mengikuti Kepwali Tangsel No. 445.4/Kep.287-Huk/2022 (`data/raw/puskesmas_resmi.csv`); lokasi yang belum ada di OSM diperkirakan di titik tengah kelurahan dan ditandai di kolom `lokasi_sumber`.
 - Analisis hanya mencakup puskesmas, dan semua puskesmas dianggap berkapasitas sama.
 - Rekomendasi bersifat pertimbangan awal dan tidak menggantikan ketentuan Permenkes Nomor 19 Tahun 2024.
