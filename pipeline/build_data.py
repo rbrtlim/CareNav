@@ -83,29 +83,36 @@ def configure_osmnx() -> None:
         try:
             r = requests.post(url + "/interpreter", data={"data": "[out:json][timeout:25];node(1);out;"},
                               headers=OVERPASS_HEADERS, timeout=60)
-            if r.ok:
+            if r.ok and '"elements"' in r.text:
                 _use_mirror(url)
                 log(f"Server Overpass: {url}")
                 return
-            log(f"Server {url} menjawab {r.status_code}; coba server lain")
+            log(f"Server {url} menjawab {r.status_code} tanpa data; coba server lain")
         except requests.RequestException as e:
             log(f"Server {url} tidak dapat dihubungi ({type(e).__name__}); coba server lain")
     _use_mirror(OVERPASS_MIRRORS[0])
 
 
 def osm_call(fn, *args, **kwargs):
-    """Jalankan unduhan OSMnx; bila server gagal, ulangi di server Overpass lain."""
+    """Jalankan unduhan OSMnx; bila server gagal, ulangi di server Overpass lain (dua putaran)."""
+    from osmnx import _errors as oxe
+
+    retryable = (requests.RequestException, ConnectionError, TimeoutError,
+                 oxe.InsufficientResponseError, oxe.ResponseStatusCodeError)
     start = OVERPASS_MIRRORS.index(OVERPASS_URL) if OVERPASS_URL in OVERPASS_MIRRORS else 0
     order = OVERPASS_MIRRORS[start:] + OVERPASS_MIRRORS[:start]
     last = None
-    for attempt, url in enumerate(order + order[:1]):
-        _use_mirror(url)
-        try:
-            return fn(*args, **kwargs)
-        except (requests.RequestException, ConnectionError, TimeoutError) as e:
-            last = e
-            log(f"Unduhan di {url} gagal ({type(e).__name__}); coba server lain")
-            time.sleep(10)
+    for rnd in range(2):
+        for url in order:
+            _use_mirror(url)
+            try:
+                return fn(*args, **kwargs)
+            except retryable as e:
+                last = e
+                log(f"Unduhan di {url} gagal ({type(e).__name__}: {str(e)[:120]}); coba server lain")
+                time.sleep(10)
+        log("Semua server gagal; tunggu 2 menit lalu coba lagi")
+        time.sleep(120)
     raise last
 
 
