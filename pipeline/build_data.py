@@ -35,6 +35,7 @@ from core import config
 from core.data import save_dataset
 
 RAW = config.DATA_DIR / "raw"
+OVERPASS_HEADERS = {"User-Agent": "AksesKota-Tangsel/1.0 (proyek mahasiswa Binus University)", "Accept": "*/*"}
 CITY_NAME = "Tangerang Selatan"
 BBOX = (106.60, -6.40, 106.82, -6.19)      # (barat, selatan, timur, utara), sedikit lebih luas dari kota
 UTM = "EPSG:32748"                          # UTM zona 48S
@@ -71,6 +72,12 @@ def load_boundaries() -> tuple[gpd.GeoSeries, gpd.GeoDataFrame]:
     adm = ox.features.features_from_bbox(BBOX, tags={"boundary": "administrative", "admin_level": ["5", "6", "7"]})
     adm = adm[adm.geometry.type.isin(["Polygon", "MultiPolygon"])].copy()
     adm["admin_level"] = adm["admin_level"].astype(str)
+    # Hanya relasi batas administrasi; gedung kantor (mis. "Kantor Kelurahan X") kadang ikut bertag admin_level.
+    if "element" in adm.index.names:
+        adm = adm[adm.index.get_level_values("element") == "relation"]
+    if "boundary" in adm.columns:
+        adm = adm[adm["boundary"] == "administrative"]
+    adm = adm[~adm["name"].fillna("").str.match(r"(?i)^(kantor|kua\b)")]
     city = adm[(adm["admin_level"] == "5") & adm["name"].str.contains(CITY_NAME, case=False, na=False)]
     if city.empty:
         raise RuntimeError("Batas Kota Tangerang Selatan (admin_level 5) tidak ditemukan di OSM.")
@@ -91,10 +98,24 @@ def load_boundaries() -> tuple[gpd.GeoSeries, gpd.GeoDataFrame]:
     if kel.empty:
         raise RuntimeError("Batas kelurahan (admin_level 7) tidak ditemukan. Sediakan data/raw/kelurahan.geojson.")
     log(f"Kecamatan: {', '.join(sorted(kec['kecamatan']))}")
-    pts = kel.copy()
-    pts["geometry"] = kel.representative_point()
-    joined = gpd.sjoin(pts, kec, how="left", predicate="within")
-    kel["kecamatan"] = joined.groupby(level=0)["kecamatan"].first().reindex(kel.index).fillna("Tidak diketahui")
+    # Kecamatan tiap kelurahan: kecamatan dengan tumpang tindih terluas
+    # (pilih kecamatan terkecil yang menutupi > 50% kelurahan, agar poligon kecamatan yang rusak/terlalu
+    #  besar tidak "menelan" semua kelurahan)
+    kec_names = []
+    kec_area = kec.geometry.area.values
+    for g in kel.geometry:
+        ov = kec.geometry.intersection(g).area.values
+        share = ov / max(g.area, 1)
+        ok = np.flatnonzero(share > 0.5)
+        if ok.size:
+            kec_names.append(kec["kecamatan"].iloc[int(ok[np.argmin(kec_area[ok])])])
+        elif ov.size and ov.max() > 0:
+            kec_names.append(kec["kecamatan"].iloc[int(ov.argmax())])
+        else:
+            kec_names.append("Tidak diketahui")
+    kel["kecamatan"] = kec_names
+    for r in kec.itertuples():
+        log(f"  luas kecamatan {r.kecamatan}: {r.geometry.area / 1e6:,.1f} km²")
     kel["name"] = kel["name"].str.replace(r"^(Kelurahan|Desa)\s+", "", regex=True).str.strip()
     kel = kel.dissolve(by=["name", "kecamatan"], as_index=False)
     log(f"Batas: 1 kota, {kec.shape[0]} kecamatan, {len(kel)} kelurahan")
@@ -178,7 +199,7 @@ def _overpass_named_puskesmas(area_ll) -> gpd.GeoDataFrame:
     w, s_, e, n = area_ll.bounds
     q = (f'[out:json][timeout:300];(nwr["name"~"puskesmas",i]({s_},{w},{n},{e}););out center tags;')
     try:
-        r = requests.post("https://overpass-api.de/api/interpreter", data={"data": q}, timeout=600)
+        r = requests.post("https://overpass-api.de/api/interpreter", data={"data": q}, headers=OVERPASS_HEADERS, timeout=600)
         r.raise_for_status()
         els = r.json().get("elements", [])
     except Exception as exc:  # noqa: BLE001
@@ -222,7 +243,7 @@ def load_buildings(city_geom_utm: gpd.GeoSeries, tile_m: float = 3000) -> gpd.Ge
         q = f'[out:json][timeout:300];way["building"]({s_},{w},{n},{e});out geom;'
         for attempt in range(4):
             try:
-                r = requests.post("https://overpass-api.de/api/interpreter", data={"data": q}, timeout=400)
+                r = requests.post("https://overpass-api.de/api/interpreter", data={"data": q}, headers=OVERPASS_HEADERS, timeout=400)
                 r.raise_for_status()
                 els = r.json().get("elements", [])
                 break
