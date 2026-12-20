@@ -28,6 +28,21 @@ def get_clusters(t0: int, cover: int, k: int | None = None) -> ClusterResult:
     return run_kmeans(get_access(t0, cover).kelurahan, k=k)
 
 
+@st.cache_resource(show_spinner="Membandingkan algoritma genetika dengan solusi eksak…")
+def get_ga_exact(t0: int, cover: int):
+    """Uji mutu optimasi (p = 1–5). Cepat (di bawah 1 detik pada data asli), jadi dijalankan otomatis."""
+    from core.evaluation import ga_vs_exact
+    from core.optimizer import build_problem
+    return ga_vs_exact(build_problem(get_dataset(), cover_min=cover, t0=t0), ps=(1, 2, 3, 4, 5))
+
+
+def reference_travel_times():
+    """File waktu tempuh rujukan (hasil pengukuran Google Maps) yang disimpan di folder data, bila ada."""
+    import pandas as pd
+    path = active_data_dir() / "uji_waktu_tempuh.csv"
+    return pd.read_csv(path) if path.exists() else None
+
+
 @st.cache_resource(show_spinner="Menguji kestabilan klaster…")
 def get_stability(t0: int, cover: int, k: int) -> dict:
     return stability(get_access(t0, cover).kelurahan, k)

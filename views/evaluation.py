@@ -4,12 +4,12 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from core import config
-from core.evaluation import (REF_COL, external_validation, ga_vs_exact, sensitivity, travel_time_accuracy,
+from core.evaluation import (REF_COL, external_validation, sensitivity, travel_time_accuracy,
                              travel_time_sample)
 from core.fmt import num, pct
-from core.optimizer import build_problem
 from ui import theme
-from ui.state import get_access, get_clusters, get_dataset, get_stability
+from ui.state import (get_access, get_clusters, get_dataset, get_ga_exact, get_stability,
+                      reference_travel_times)
 
 ds = get_dataset()
 t0, cover = st.session_state["t0"], st.session_state["cover"]
@@ -25,23 +25,28 @@ theme.sample_banner(ds)
 
 
 # --- Ringkasan status ------------------------------------------------------------------------------
-def status(ok):
+def status(ok, pending="Belum diuji"):
     if ok is None:
-        return '<span class="ak-status pending">Belum diuji</span>'
+        return f'<span class="ak-status pending">{pending}</span>'
     return '<span class="ak-status pass">Memenuhi target</span>' if ok else \
         '<span class="ak-status fail">Di bawah target</span>'
 
 
+ref_file = reference_travel_times()
+if ss.get("tt_accuracy") is None and ref_file is not None:
+    try:
+        ss["tt_accuracy"] = travel_time_accuracy(ref_file)
+    except ValueError:
+        pass  # file rujukan belum terisi cukup
 tt_res = ss.get("tt_accuracy")
-opt_res = ss.get("ga_exact")
 opt_key = (t0, cover)
-if opt_res is not None and opt_res[0] != opt_key:
-    opt_res = None
+opt_res = (opt_key, get_ga_exact(t0, cover))
 min_ratio = float(opt_res[1]["ratio_added_pct"].min()) if opt_res is not None else None
 
 rows = [
     ("Waktu tempuh", "Akurasi = 100% − MAPE", "≥ 85%",
-     pct(tt_res["accuracy"]) if tt_res else "–", status(tt_res["accuracy"] >= 85 if tt_res else None)),
+     pct(tt_res["accuracy"]) if tt_res else "–",
+     status(tt_res["accuracy"] >= 85 if tt_res else None, pending="Menunggu data Google Maps")),
     ("Optimasi lokasi", "Tambahan cakupan GA ÷ optimal (terendah, p = 1–5)", "≥ 95%",
      pct(min_ratio) if min_ratio is not None else "–", status(min_ratio >= 95 if min_ratio is not None else None)),
     ("Klasterisasi", "Silhouette", "> 0,25", num(cr.silhouette, 3), status(cr.silhouette > 0.25)),
@@ -57,6 +62,9 @@ for a, m, t, h, s in rows:
 table_html += "</table>"
 theme.section("Ringkasan Pengujian")
 st.markdown(f'<div class="ak-card">{table_html}</div>', unsafe_allow_html=True)
+if tt_res is None:
+    st.caption("Uji waktu tempuh membutuhkan waktu tempuh rujukan yang diukur manual di Google Maps untuk 30 "
+               "pasangan lokasi, jadi hasilnya baru muncul setelah data itu diisi (lihat tab Akurasi waktu tempuh).")
 st.write("")
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs(["Akurasi waktu tempuh", "Mutu optimasi", "Klasterisasi",
@@ -113,17 +121,8 @@ with tab2:
     st.markdown("Algoritma genetika (tanpa penalti Gini, agar tujuannya sama) dibandingkan dengan solusi eksak "
                 "Maximal Covering Location Problem untuk p = 1 sampai 5 lokasi baru. Rasio dihitung dari "
                 "**tambahan** cakupan, sehingga lebih ketat daripada membandingkan cakupan total.")
-    if st.button("▶  Jalankan uji optimasi (p = 1–5)", type="primary"):
-        bar = st.progress(0.0, text="Menjalankan algoritma genetika dan solver eksak…")
-        pb = build_problem(ds, cover_min=cover, t0=t0)
-        res = ga_vs_exact(pb, ps=(1, 2, 3, 4, 5),
-                          progress=lambda i, n: bar.progress(i / n, text=f"Selesai p = {i} dari {n}"))
-        bar.empty()
-        ss["ga_exact"] = (opt_key, res)
-        st.rerun()
     if opt_res is None:
-        theme.placeholder("<b>Uji ini belum dijalankan.</b><br/>Tekan tombol di atas. Prosesnya biasanya selesai "
-                          "dalam beberapa detik.")
+        theme.placeholder("<b>Uji ini belum dapat dijalankan.</b>")
     else:
         res = opt_res[1]
         fig = go.Figure()
