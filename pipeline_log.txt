@@ -1,22 +1,6 @@
-.........................                                                [100%]
-25 passed in 2.68s
-[10:13:54] Server https://overpass-api.de/api menjawab 502 tanpa data; coba server lain
-[10:13:55] Server https://overpass.private.coffee/api menjawab 200 tanpa data; coba server lain
-[10:13:55] Server https://overpass.kumi.systems/api menjawab 200 tanpa data; coba server lain
-[10:13:56] Server https://maps.mail.ru/osm/tools/overpass/api menjawab 504 tanpa data; coba server lain
-[10:15:53] Kecamatan: Ciputat, Ciputat Timur, Pamulang, Pondok Aren, Serpong, Serpong Utara, Setu
-[10:15:53]   luas kecamatan Ciputat: 21.1 km²
-[10:15:53]   luas kecamatan Ciputat Timur: 18.0 km²
-[10:15:53]   luas kecamatan Pamulang: 28.6 km²
-[10:15:53]   luas kecamatan Pondok Aren: 29.8 km²
-[10:15:53]   luas kecamatan Serpong: 28.4 km²
-[10:15:53]   luas kecamatan Serpong Utara: 22.6 km²
-[10:15:53]   luas kecamatan Setu: 16.7 km²
-[10:15:53] Batas: 1 kota, 7 kecamatan, 53 kelurahan
-[10:15:53]   Ciputat: 7 kelurahan (Cipayung, Ciputat, Jombang, Sawah Baru, Sawah Lama, Serua, Serua Indah)
-[10:15:53]   Ciputat Timur: 6 kelurahan (Cempaka Putih, Cireundeu, Pisangan, Pondok Ranji, Rempoa, Rengas)
-[10:15:53]   Pamulang: 8 kelurahan (Bambu Apus, Benda Baru, Kedaung, Pamulang Barat, Pamulang Timur, Pondok Benda, Pondok Cabe Ilir, Pondok Cabe Udik)
-[10:15:53]   Pondok Aren: 10 kelurahan (Jurangmangu Barat, Jurangmangu Timur, Parigi Baru, Parigi Lama, Pondok Aren, Pondok Jaya, Pondok Kacang Barat, Pondok Kacang Timur, Pondok Karya, Pondok Pucung)
-[10:15:53]   Serpong: 9 kelurahan (Buaran, Ciater, Cilenggang, Lengkong Gudang, Lengkong Gudang Timur, Lengkong Wetan, Rawa Buntu, Rawa Mekar Jaya, Serpong)
-[10:15:53]   Serpong Utara: 7 kelurahan (Jelupang, Lengkong Karya, Pakualam, Pakujaya, Pakulonan, Pondok Jagung, Pondok Jagung Timur)
-[10:15:53]   Setu: 6 kelurahan (Babakan, Bhakti Jaya, Kademangan, Kranggan, Muncul, Setu)
+..........................                                               [100%]
+26 passed in 3.02s
+[10:28:44] Server https://overpass-api.de/api menjawab 502 tanpa data; coba server lain
+[10:28:45] Server https://overpass.private.coffee/api menjawab 200 tanpa data; coba server lain
+[10:28:46] Server https://overpass.kumi.systems/api menjawab 200 tanpa data; coba server lain
+[10:28:56] Server Overpass: https://maps.mail.ru/osm/tools/overpass/api
