@@ -138,11 +138,18 @@ with t2:
     x, y = lorenz_curve(cells["score"].to_numpy(), cells["pop"].to_numpy())
     fig = go.Figure()
     fig.add_scatter(x=[0, 1], y=[0, 1], mode="lines", name="Merata sempurna",
-                    line=dict(color="#6e7681", dash="dash", width=1))
+                    line=dict(color="#8b949e", dash="dash", width=1.5), hoverinfo="skip")
     fig.add_scatter(x=x, y=y, mode="lines", name=f"Tangsel (Gini {num(s['gini'], 3)})", fill="tonexty",
-                    fillcolor="rgba(59,130,246,.15)", line=dict(color=theme.ACCENT, width=2.5))
-    fig.update_layout(**theme.PLOT_LAYOUT, height=400, xaxis_title="Proporsi kumulatif penduduk",
-                      yaxis_title="Proporsi kumulatif akses", legend=dict(orientation="h", y=1.1, x=0),
-                      xaxis=dict(tickformat=".0%"), yaxis=dict(tickformat=".0%"))
-    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
-    st.caption("Makin jauh kurva dari garis diagonal, makin timpang pembagian akses antarpenduduk.")
+                    fillcolor="rgba(59,130,246,.15)", line=dict(color=theme.ACCENT, width=2.5),
+                    hovertemplate="%{x:.0%} penduduk dengan akses terendah<br>memperoleh %{y:.0%} dari total akses"
+                                  "<extra></extra>")
+    axis = dict(range=[0, 1], dtick=0.2, tickformat=".0%", fixedrange=True, showgrid=True,
+                gridcolor="rgba(255,255,255,.08)", zeroline=False)
+    fig.update_layout(**theme.PLOT_LAYOUT, height=420, xaxis_title="Proporsi kumulatif penduduk (akses terendah → tertinggi)",
+                      yaxis_title="Proporsi kumulatif skor akses", legend=dict(orientation="h", y=1.08, x=0),
+                      xaxis=axis, yaxis=axis)
+    fig.update_layout(margin=dict(l=10, r=30, t=40, b=10))  # ruang untuk label 100% di ujung kanan
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False, "scrollZoom": False})
+    st.caption(f"Cara membaca: garis putus-putus berarti setiap penduduk mendapat akses yang sama. Makin jauh "
+               f"kurva biru di bawah garis itu, makin timpang pembagian akses. Koefisien Gini {num(s['gini'], 3)} "
+               f"(0 = merata sempurna, 1 = sangat timpang). Arahkan kursor ke kurva untuk membaca angkanya.")

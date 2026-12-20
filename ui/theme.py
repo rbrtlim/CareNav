@@ -164,4 +164,6 @@ def category_legend(items: list[tuple[str, str]]) -> None:
 
 PLOT_LAYOUT = dict(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                    font=dict(color="#c9d1d9", size=12), margin=dict(l=10, r=10, t=40, b=10),
-                   hoverlabel=dict(bgcolor="#161b22"))
+                   hoverlabel=dict(bgcolor="#161b22"),
+                   # grafik bersifat statis: seret mouse tidak memperbesar grafik secara tidak sengaja
+                   dragmode=False)
