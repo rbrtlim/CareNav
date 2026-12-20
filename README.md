@@ -1,4 +1,4 @@
-# AksesKota Tangsel
+# CareNav
 
 Sistem pendukung keputusan berbasis kecerdasan buatan untuk memetakan kesenjangan akses puskesmas dan merekomendasikan lokasi layanan baru di Kota Tangerang Selatan.
 
@@ -29,8 +29,10 @@ Pengaturan di sidebar (**batas tangkapan E2SFCA** dan **ambang terlayani**) berl
 
 Prasyarat: Python 3.10 atau lebih baru.
 
+Masuk ke folder proyek (folder hasil ekstrak zip bernama `carenav`, atau folder hasil clone repositori).
+
 ```bash
-cd akseskota
+cd carenav
 python -m venv .venv
 # Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
@@ -75,7 +77,7 @@ Data contoh bisa dibuat ulang dengan `python -m pipeline.make_sample`.
 
 ## 5. Memasang di Streamlit Community Cloud (gratis)
 
-1. Unggah folder `akseskota` ke repositori GitHub. Sertakan folder `data/processed/` bila data asli sudah diolah.
+1. Unggah folder proyek ke repositori GitHub. Sertakan folder `data/processed/` bila data asli sudah diolah.
 2. Buka https://share.streamlit.io, pilih **Create app**, lalu pilih repositori tersebut.
 3. Isi **Main file path** dengan `app.py`, lalu tekan **Deploy**.
 

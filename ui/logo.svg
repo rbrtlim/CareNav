@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="220" height="40" viewBox="0 0 220 40">
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="40" viewBox="0 0 150 40">
   <rect x="2" y="4" width="32" height="32" rx="8" fill="#3b82f6"/>
   <path d="M18 11v18M9 20h18" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
-  <text x="44" y="27" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#e6edf3">AksesKota</text>
-  <text x="143" y="27" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#8b949e">Tangsel</text>
+  <text x="44" y="27" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#e6edf3">CareNav</text>
 </svg>

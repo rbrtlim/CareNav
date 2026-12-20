@@ -1,4 +1,4 @@
-"""Konstanta dan parameter bawaan AksesKota Tangsel.
+"""Konstanta dan parameter bawaan CareNav.
 
 Semua angka di sini berasal dari proposal (Bab 3.3 dan 3.4) atau merupakan
 parameter teknis yang dapat diubah pengguna di aplikasi.

@@ -1,4 +1,4 @@
-"""AksesKota Tangsel: sistem pendukung keputusan berbasis AI untuk pemerataan akses puskesmas.
+"""CareNav: sistem pendukung keputusan berbasis AI untuk pemerataan akses puskesmas.
 
 Jalankan:  streamlit run app.py
 """
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
-st.set_page_config(page_title="AksesKota Tangsel", page_icon="🏥", layout="wide",
+st.set_page_config(page_title="CareNav", page_icon="🏥", layout="wide",
                    initial_sidebar_state="expanded")
 
 from ui.state import settings  # noqa: E402

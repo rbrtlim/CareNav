@@ -37,7 +37,7 @@ from core import config
 from core.data import save_dataset
 
 RAW = config.DATA_DIR / "raw"
-OVERPASS_HEADERS = {"User-Agent": "AksesKota-Tangsel/1.0 (proyek mahasiswa Binus University)", "Accept": "*/*"}
+OVERPASS_HEADERS = {"User-Agent": "CareNav/1.0 (proyek mahasiswa Binus University)", "Accept": "*/*"}
 CITY_NAME = "Tangerang Selatan"
 BBOX = (106.60, -6.40, 106.82, -6.19)      # (barat, selatan, timur, utara), sedikit lebih luas dari kota
 UTM = "EPSG:32748"                          # UTM zona 48S

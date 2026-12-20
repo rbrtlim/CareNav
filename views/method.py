@@ -97,5 +97,5 @@ st.markdown(
     "*International Journal of Environmental Research and Public Health*, 18(24), 13182.")
 
 st.divider()
-st.caption("AksesKota Tangsel · AOL Artificial Intelligence · Kelas LH01 · Robert Abraham Lim (2902570185) · "
+st.caption("CareNav · AOL Artificial Intelligence · Kelas LH01 · Robert Abraham Lim (2902570185) · "
            "Binus University")
