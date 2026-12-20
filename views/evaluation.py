@@ -44,7 +44,7 @@ opt_res = (opt_key, get_ga_exact(t0, cover))
 min_ratio = float(opt_res[1]["ratio_added_pct"].min()) if opt_res is not None else None
 
 rows = [
-    ("Waktu tempuh", "Akurasi = 100% − rata-rata selisih (%)", "≥ 85%",
+    ("Waktu tempuh", "Akurasi", "≥ 85%",
      pct(tt_res["accuracy"]) if tt_res else "–",
      status(tt_res["accuracy"] >= 85 if tt_res else None, pending="Menunggu data Google Maps")),
     ("Optimasi lokasi", "Tambahan cakupan GA ÷ optimal (terendah, p = 1–5)", "≥ 95%",
@@ -96,10 +96,10 @@ with tab1:
                           "rujukan diunggah.")
     else:
         k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Akurasi waktu tempuh", pct(tt_res["accuracy"]),
+        k1.metric("Akurasi (100% − MAPE)", pct(tt_res["accuracy"]),
                   delta="memenuhi target" if tt_res["accuracy"] >= 85 else "di bawah target 85%",
                   delta_color="normal" if tt_res["accuracy"] >= 85 else "inverse")
-        k2.metric("Korelasi model vs Google Maps", num(tt_res["corr"], 2))
+        k2.metric("MAPE", pct(tt_res["mape"]))
         k3.metric("Rata-rata selisih absolut", f"{num(tt_res['mae'], 1)} menit")
         k4.metric("Bias (model − rujukan)", f"{num(tt_res['bias'], 1)} menit")
         d = tt_res["data"]
