@@ -3,7 +3,7 @@ pkm_id,name,lon,lat,capacity,in_city,lokasi_sumber
 1,Puskesmas Rengas,106.751195,-6.278243,1.0,True,OpenStreetMap
 2,Puskesmas Pondok Kacang Timur,106.689662,-6.255874,1.0,True,OpenStreetMap
 3,Puskesmas Situ Gintung,106.716258,-6.31309,1.0,True,OpenStreetMap
-4,Puskesmas Pamulang,106.735603,-6.345085,1.0,True,Nominatim (OpenStreetMap)
+4,Puskesmas Pamulang,106.73558,-6.345089,1.0,True,OpenStreetMap
 5,Puskesmas Pondok Benda,106.707566,-6.325215,1.0,True,OpenStreetMap
 6,Puskesmas Keranggan,106.653007,-6.340426,1.0,True,perkiraan: titik tengah Kel. Kranggan
 7,Puskesmas Ciputat,106.747168,-6.30954,1.0,True,OpenStreetMap
