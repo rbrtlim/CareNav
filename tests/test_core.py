@@ -180,3 +180,12 @@ def test_external_validation_reports_missing_names(ds):
     r = compute_access(ds)
     ev = external_validation(r.kelurahan, run_kmeans(r.kelurahan))
     assert len(ev) == 4 and not ev["ditemukan"].any()  # data contoh tidak memuat nama asli
+
+
+def test_external_validation_accepts_spelling_alias(ds):
+    r = compute_access(ds)
+    kel = r.kelurahan.copy()
+    kel.loc[kel.index[0], "kelurahan"] = "Kranggan"
+    cr = run_kmeans(kel)
+    ev = external_validation(kel, cr, names=["Keranggan"])
+    assert bool(ev.loc[0, "ditemukan"]) and ev.loc[0, "kelurahan"] == "Kranggan (Keranggan)"

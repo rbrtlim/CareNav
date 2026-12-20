@@ -41,5 +41,7 @@ GA_DEFAULTS = dict(pop_size=60, generations=150, tournament=3, crossover_rate=0.
 
 # Kelurahan temuan Faqih et al. (2026) untuk validasi eksternal (proposal 3.4)
 EXTERNAL_KELURAHAN = ["Pakulonan", "Pondok Cabe Udik", "Keranggan", "Pakujaya"]
+# Ejaan lain untuk nama yang sama: Faqih et al. menulis "Keranggan", OpenStreetMap menulis "Kranggan".
+KELURAHAN_ALIASES = {"keranggan": "kranggan"}
 
 SCORE_UNIT = 10_000  # skor akses dinyatakan per 10.000 penduduk

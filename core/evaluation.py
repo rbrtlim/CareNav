@@ -120,7 +120,9 @@ def external_validation(kel_access: pd.DataFrame, clusters: ClusterResult,
     worst_two = set(range(max(clusters.k - 2, 0), clusters.k))
     rows = []
     for name in names:
-        match = ranked[ranked["kelurahan"].str.lower() == name.lower()]
+        keys = [name.lower()] + ([config.KELURAHAN_ALIASES[name.lower()]]
+                                 if name.lower() in config.KELURAHAN_ALIASES else [])
+        match = ranked[ranked["kelurahan"].str.lower().isin(keys)]
         if match.empty:
             match = ranked[ranked["kelurahan"].str.lower().str.contains(name.lower(), regex=False)]
         if match.empty:
@@ -129,7 +131,8 @@ def external_validation(kel_access: pd.DataFrame, clusters: ClusterResult,
         i = int(match.index[0])
         k = match.iloc[0]["kelurahan"]
         cl = lookup.loc[k]
-        rows.append({"kelurahan": k, "ditemukan": True, "peringkat_terburuk": f"{i + 1} dari {n}",
+        label = k if k.lower() == name.lower() else f"{k} ({name})"
+        rows.append({"kelurahan": label, "ditemukan": True, "peringkat_terburuk": f"{i + 1} dari {n}",
                      "skor": float(match.iloc[0]["score"]), "pct_burden": float(match.iloc[0]["pct_burden"]),
                      "klaster": cl["cluster_name"], "akses_rendah": int(cl["cluster"]) in worst_two})
     return pd.DataFrame(rows)
