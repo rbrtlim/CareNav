@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import copy
+import html
+import re
 
 import numpy as np
 import pandas as pd
@@ -11,8 +13,27 @@ from core.fmt import num, pct
 
 from .theme import access_rgb, hex_to_rgb
 
-TOOLTIP = {"html": "{tip}", "style": {"backgroundColor": "#161b22", "color": "#e6edf3", "fontSize": "12px",
-                                      "border": "1px solid #30363d", "borderRadius": "6px", "padding": "6px 8px"}}
+# Streamlit meng-escape isi kolom yang disisipkan ke tooltip, jadi tag HTML tidak boleh ada di data.
+# Struktur (judul tebal, baris baru) ada di templat; data hanya berisi teks biasa.
+TOOLTIP = {"html": "<b>{tip_title}</b><br/><span style='white-space: pre-line'>{tip_body}</span>",
+           "style": {"backgroundColor": "#161b22", "color": "#e6edf3", "fontSize": "12px", "lineHeight": "1.45",
+                     "border": "1px solid #30363d", "borderRadius": "6px", "padding": "8px 10px",
+                     "maxWidth": "280px", "whiteSpace": "normal"}}
+
+
+def split_tip(text: str) -> tuple[str, str]:
+    """Ubah teks tooltip berformat '<b>Judul</b><br/>baris<br/>baris' menjadi (judul, isi) berupa teks biasa."""
+    m = re.match(r"\s*<b>(.*?)</b>(?:<br\s*/?>)?(.*)", text, flags=re.S)
+    title, body = (m.group(1), m.group(2)) if m else (text, "")
+    body = re.sub(r"<br\s*/?>", "\n", body)
+    clean = lambda t: html.unescape(re.sub(r"<[^>]+>", "", t)).strip()
+    return clean(title), clean(body)
+
+
+def add_tips(data: pd.DataFrame, tips: list[str]) -> None:
+    parts = [split_tip(t) for t in tips]
+    data["tip_title"] = [a for a, _ in parts]
+    data["tip_body"] = [b for _, b in parts]
 
 
 def view_state(cells: pd.DataFrame, width_px: int = 560, height_px: int = 430) -> pdk.ViewState:
@@ -36,7 +57,7 @@ def cell_tip(df: pd.DataFrame) -> list[str]:
 def grid_layer(df: pd.DataFrame, colors: list, layer_id: str = "grid") -> pdk.Layer:
     data = df[["polygon"]].copy()
     data["color"] = colors
-    data["tip"] = cell_tip(df)
+    add_tips(data, cell_tip(df))
     return pdk.Layer("PolygonLayer", data, id=layer_id, get_polygon="polygon", get_fill_color="color",
                      get_line_color=[13, 17, 23, 90], line_width_min_pixels=0.5, stroked=True, filled=True,
                      pickable=True, auto_highlight=True, highlight_color=[255, 255, 255, 70])
@@ -48,7 +69,7 @@ def kelurahan_layer(geo: dict, color_map: dict[str, list[int]], tip_map: dict[st
     for f in g["features"]:
         name = f["properties"]["name"]
         f["properties"]["color"] = color_map.get(name, [60, 60, 60, 60])
-        f["properties"]["tip"] = tip_map.get(name, name)
+        f["properties"]["tip_title"], f["properties"]["tip_body"] = split_tip(tip_map.get(name, f"<b>{name}</b>"))
     return pdk.Layer("GeoJsonLayer", g, id=layer_id, filled=not line_only, stroked=True,
                      get_fill_color="properties.color", get_line_color=[230, 237, 243, 120 if line_only else 160],
                      line_width_min_pixels=1 if line_only else 1.2, pickable=not line_only, auto_highlight=True,
@@ -57,8 +78,8 @@ def kelurahan_layer(geo: dict, color_map: dict[str, list[int]], tip_map: dict[st
 
 def puskesmas_layer(pkm: pd.DataFrame) -> list[pdk.Layer]:
     data = pkm.copy()
-    data["tip"] = [f"<b>{n}</b><br/>{'Di dalam kota' if c else 'Kota tetangga (dekat batas)'}"
-                   for n, c in zip(data["name"], data["in_city"])]
+    add_tips(data, [f"<b>{n}</b><br/>{'Di dalam kota' if c else 'Kota tetangga (dekat batas)'}"
+                    for n, c in zip(data["name"], data["in_city"])])
     data["fill"] = [[255, 255, 255, 235] if c else [160, 160, 160, 200] for c in data["in_city"]]
     return [pdk.Layer("ScatterplotLayer", data, id="pkm", get_position=["lon", "lat"], get_fill_color="fill",
                       get_line_color=[13, 17, 23, 255], line_width_min_pixels=1.5, stroked=True,
@@ -67,9 +88,9 @@ def puskesmas_layer(pkm: pd.DataFrame) -> list[pdk.Layer]:
 
 def new_sites_layer(sites: pd.DataFrame) -> list[pdk.Layer]:
     data = sites.copy()
-    data["tip"] = [f"<b>Lokasi usulan #{n}</b><br/>{k}, {kc}<br/>Penduduk baru terjangkau: {num(g)} jiwa"
-                   for n, k, kc, g in zip(data["no"], data["kelurahan"], data["kecamatan"],
-                                          data["penduduk_baru_terlayani"])]
+    add_tips(data, [f"<b>Lokasi usulan #{n}</b><br/>{k}, {kc}<br/>Penduduk baru terjangkau: {num(g)} jiwa"
+                    for n, k, kc, g in zip(data["no"], data["kelurahan"], data["kecamatan"],
+                                           data["penduduk_baru_terlayani"])])
     data["label"] = data["no"].astype(str)
     halo = pdk.Layer("ScatterplotLayer", data, id="site_halo", get_position=["lon", "lat"],
                      get_fill_color=[34, 211, 238, 60], get_radius=600, stroked=False, pickable=False)
