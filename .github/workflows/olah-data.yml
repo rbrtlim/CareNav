@@ -1,13 +1,13 @@
 name: Olah data OSM Tangerang Selatan
 
-# Berjalan otomatis bila pipeline atau workflow ini berubah, atau manual dari tab Actions.
+# Berjalan otomatis bila pipeline, data mentah, atau workflow ini berubah, atau manual dari tab Actions.
+# Perubahan di folder core tidak memicu pengolahan ulang agar data olahan tetap sesuai laporan (17 Desember 2026).
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - "pipeline/**"
-      - "core/**"
       - "data/raw/**"
       - ".github/workflows/olah-data.yml"
 
